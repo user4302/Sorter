@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Comprehensive test coverage for date organization functionality
 - Organization type selection in main menu
 - Modular architecture with sorter package structure
-- Comprehensive automated test suite with 48 tests
+- Comprehensive automated test suite with 75 tests
 - Size-based sorting categories (small, medium, large, huge)
 - Video duration categories (short, medium, long, extended)
 - Image resolution categories (low, medium, high, ultra)
@@ -26,6 +26,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Abstract Base Strategy**: Clean interface for implementing custom sorting strategies
 - **Strategy-based Organization**: New `organize_files_with_strategy()` method
 - **Enhanced Test Coverage**: 21 new strategy-specific tests (48 total tests)
+- **Advanced Metadata Extraction System**: Rich metadata extraction for all file types
+- **4 Metadata Extractors**: Image, video, audio, and document metadata extractors
+- **Metadata Factory**: Centralized metadata extractor creation and management
+- **Metadata Manager**: Integration with file discovery process and caching
+- **Optional Dependency Support**: Graceful degradation when enhanced libraries unavailable
+- **EXIF Data Extraction**: Image metadata including camera info, GPS, and technical details
+- **Video/Audio Metadata**: Duration, resolution, codec, bitrate information
+- **Document Metadata**: Author, title, content analysis for PDFs, Word docs, and text files
+- **Enhanced Test Coverage**: 27 new metadata-specific tests (75 total tests)
 
 ### Changed
 - Project renamed from "Sort Into Folders Of X" to "Sorter"
@@ -39,6 +48,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Refactored Sorting Logic**: Moved from hardcoded sorting to extensible strategy pattern
 - **Enhanced MediaFileOrganizer**: Integrated strategy pattern with backward compatibility
 - **Improved Architecture**: Clean separation of concerns with strategy pattern
+- **Integrated Metadata Extraction**: Added metadata extraction to file discovery process
+- **Enhanced File Discovery**: Files now include rich metadata during organization
+- **Updated Project Structure**: Added comprehensive metadata extraction modules
 
 ### Features
 - Recursive directory scanning

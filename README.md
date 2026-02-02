@@ -11,11 +11,12 @@
 
 - **Strategy Pattern Architecture**: Extensible sorting system with pluggable strategies
 - **Multiple Sorting Strategies**: Alphabetical, date-based, size-based, and file type sorting
+- **Advanced Metadata Extraction**: Extract rich metadata from images, videos, audio, and documents
 - **Dual Organization Modes**: Choose between numbered folders or date-based organization (Year/Month/Day)
 - **Multiple File Type Support**: Supports video, audio, image, document, and archive files
 - **Flexible Sorting Options**: 4 built-in sorting strategies with easy extensibility for custom strategies
-- **Modular Architecture**: Clean, extensible codebase with strategy pattern for sorting
-- **Comprehensive Testing**: 48 automated tests ensuring reliability
+- **Modular Architecture**: Clean, extensible codebase with strategy pattern and metadata extraction
+- **Comprehensive Testing**: 75 automated tests ensuring reliability
 - **Cross-Platform Compatibility**: Works on Windows, Linux, and macOS using pathlib
 - **Real-time Progress**: Shows file movement progress during operation
 - **Interactive CLI**: User-friendly command-line interface with input validation
@@ -26,6 +27,15 @@
 - **Python 3.6+** - Core programming language
 - **pathlib** - Cross-platform path handling
 - **logging** - Comprehensive operation logging
+- **Strategy Pattern** - Extensible sorting architecture
+- **Metadata Extraction** - Rich file metadata analysis
+- **Optional Dependencies**:
+  - **Pillow** - Image metadata and EXIF data extraction
+  - **ffprobe** - Video/audio metadata extraction
+  - **OpenCV** - Alternative video metadata extraction
+  - **mutagen** - Audio tag and metadata extraction
+  - **python-docx** - Word document metadata extraction
+  - **pypdf** - PDF document metadata extraction
 - **shutil** - File system operations
 - **datetime** - Date-based sorting functionality
 - **unittest** - Testing framework
@@ -35,6 +45,13 @@
 - Python 3.6 or higher
 - No additional dependencies required (uses Python standard library only)
 - For development: uv (recommended) or pip for package management
+- **Optional for enhanced metadata extraction**:
+  - `uv add pillow` for image EXIF data
+  - `uv add opencv-python` for video metadata
+  - `uv add mutagen` for audio metadata
+  - `uv add python-docx` for Word documents
+  - `uv add pypdf` for PDF documents
+  - Install ffprobe for comprehensive video/audio metadata
 
 ## Installation 📥
 
@@ -106,14 +123,16 @@ Use the sorter package for integration into larger applications:
 ```python
 from sorter.core.organizer import MediaFileOrganizer
 from sorter.strategies.factory import StrategyFactory
+from sorter.utils.metadata import MetadataExtractorFactory
 from sorter.utils.constants import SORT_ALPHABETICAL
 
-# Create organizer with strategy pattern
+# Create organizer with strategy pattern and metadata extraction
 organizer = MediaFileOrganizer(
     source_path=Path("/path/to/media"),
     files_per_folder=10,
     sort_mode=SORT_ALPHABETICAL,
-    file_type_category='2'  # Video files only
+    file_type_category='2',  # Video files only
+    enable_metadata=True      # Enable metadata extraction
 )
 
 # Use traditional method
@@ -131,6 +150,12 @@ file_type_strategy = StrategyFactory.create_strategy('file_type')
 strategies = StrategyFactory.get_available_strategies()
 for name, info in strategies.items():
     print(f"{name}: {info['description']}")
+
+# Extract metadata directly
+metadata_factory = MetadataExtractorFactory()
+extractor = metadata_factory.get_extractor(Path("/path/to/image.jpg"))
+metadata = extractor.extract_metadata(Path("/path/to/image.jpg"))
+print(f"Image resolution: {metadata.get('width')}x{metadata.get('height')}")
 ```
 
 ## Project Structure 📂
@@ -154,7 +179,16 @@ sort-into-folders-of-x/
 │   │   │   └── factory.py           # Strategy factory
 │   │   ├── utils/
 │   │   │   ├── __init__.py
-│   │   │   └── constants.py         # All configuration constants
+│   │   │   ├── constants.py         # All configuration constants
+│   │   │   └── metadata/            # Metadata extraction modules
+│   │   │       ├── __init__.py
+│   │   │       ├── base.py          # Abstract base extractor class
+│   │   │       ├── image.py         # Image metadata extractor
+│   │   │       ├── video.py         # Video metadata extractor
+│   │   │       ├── audio.py         # Audio metadata extractor
+│   │   │       ├── document.py      # Document metadata extractor
+│   │   │       ├── factory.py       # Metadata extractor factory
+│   │   │       └── manager.py       # Metadata manager
 │   │   └── cli/                     # CLI interface components
 │   │       └── __init__.py
 │   ├── tests/
@@ -162,7 +196,8 @@ sort-into-folders-of-x/
 │   │   ├── test_organizer.py       # Core functionality tests
 │   │   ├── test_constants.py       # Configuration tests
 │   │   ├── test_models.py          # Data model tests
-│   │   └── test_strategies.py      # Strategy pattern tests
+│   │   ├── test_strategies.py      # Strategy pattern tests
+│   │   └── test_metadata.py        # Metadata extraction tests
 │   ├── main.py                      # Main CLI application
 │   └── run_tests.py                 # Test runner script
 ├── .gitignore                       # Git ignore patterns
@@ -229,6 +264,7 @@ uv run python run_tests.py
 # Run specific test
 uv run python run_tests.py test_organizer
 uv run python run_tests.py test_strategies
+uv run python run_tests.py test_metadata
 uv run python run_tests.py test_constants
 uv run python run_tests.py test_models
 
@@ -236,11 +272,12 @@ uv run python run_tests.py test_models
 # - File collection and sorting
 # - All organization modes (numbered and date)
 # - Strategy pattern implementation
+# - Metadata extraction for all file types
 # - Error handling scenarios
 # - Edge cases and validation
 # - Configuration constants
 # - Data models
-# - 48 total automated tests
+# - 75 total automated tests
 ```
 
 ## Building for Production 🏭

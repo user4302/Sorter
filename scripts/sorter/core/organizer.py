@@ -25,6 +25,9 @@ from sorter.core.models import OrganizationResult
 # Import strategies
 from sorter.strategies.factory import StrategyFactory
 
+# Import metadata
+from sorter.utils.metadata import MetadataManager
+
 class MediaFileOrganizer:
     """Advanced class for organizing media files into numbered folders.
     
@@ -49,7 +52,7 @@ class MediaFileOrganizer:
     """
     
 
-    def __init__(self, source_path, files_per_folder=None, sort_mode=SORT_ALPHABETICAL, file_type_category='1'):
+    def __init__(self, source_path, files_per_folder=None, sort_mode=SORT_ALPHABETICAL, file_type_category='1', enable_metadata=True):
         """Initialize the MediaFileOrganizer with configuration.
         
         Args:
@@ -57,12 +60,14 @@ class MediaFileOrganizer:
             files_per_folder (int): Maximum number of files per output folder (None for unlimited)
             sort_mode (str): Sorting mode ('alphabetical', 'date', 'size', 'file_type')
             file_type_category (str): File type category key from FILE_TYPE_CATEGORIES
+            enable_metadata (bool): Whether to enable metadata extraction
         """
         self.source_path = source_path
         self.files_per_folder = files_per_folder
         self.sort_mode = sort_mode
         self.file_type_category = file_type_category
         self.extensions = FILE_TYPE_CATEGORIES[file_type_category]['extensions']
+        self.enable_metadata = enable_metadata
         
         # Setup logging
         self.logger = self._setup_logger()
@@ -73,6 +78,9 @@ class MediaFileOrganizer:
         
         # Initialize sorting strategy
         self._initialize_strategy()
+        
+        # Initialize metadata manager
+        self._initialize_metadata_manager()
     
     def _initialize_strategy(self):
         """Initialize the appropriate sorting strategy based on sort_mode."""
@@ -101,6 +109,33 @@ class MediaFileOrganizer:
             # Fallback to alphabetical strategy
             self.strategy = StrategyFactory.create_strategy('alphabetical', 
                                                            {'files_per_folder': self.files_per_folder or 10})
+    
+    def _initialize_metadata_manager(self):
+        """Initialize the metadata manager."""
+        try:
+            config = {
+                'enable_metadata_extraction': self.enable_metadata,
+                'enable_cache': True
+            }
+            self.metadata_manager = MetadataManager(config)
+            
+            if self.enable_metadata:
+                self.logger.info("Metadata extraction enabled")
+                
+                # Log available extractors
+                extractors_info = self.metadata_manager.get_available_extractors_info()
+                available_extractors = [name for name, info in extractors_info.items() if info['is_available']]
+                if available_extractors:
+                    self.logger.info(f"Available metadata extractors: {', '.join(available_extractors)}")
+                else:
+                    self.logger.warning("No metadata extractors available")
+            else:
+                self.logger.info("Metadata extraction disabled")
+                
+        except Exception as e:
+            self.logger.error(f"Failed to initialize metadata manager: {e}")
+            # Create a dummy metadata manager that doesn't extract anything
+            self.metadata_manager = MetadataManager({'enable_metadata_extraction': False})
         
     def _setup_logger(self):
         """Setup logger for the organizer instance."""
@@ -144,12 +179,26 @@ class MediaFileOrganizer:
                         'mod_time': datetime.fromtimestamp(stat.st_mtime),
                         'ext': file_path.suffix.lower()
                     }
+                    
+                    # Add metadata if enabled
+                    if self.enable_metadata:
+                        file_info = self.metadata_manager.enrich_file_info(file_info)
+                    
                     self.discovered_files.append(file_info)
+                    
                 except (OSError, PermissionError) as e:
                     self.logger.warning(f"Cannot access {file_path}: {e}")
                     self.errors.append(f"Cannot access {file_path}: {e}")
         
         self.logger.info(f"Found {len(self.discovered_files)} files")
+        
+        # Log metadata summary if enabled
+        if self.enable_metadata and self.discovered_files:
+            metadata_summary = self.metadata_manager.get_metadata_summary(self.discovered_files)
+            self.logger.info(f"Metadata summary: {metadata_summary['files_with_metadata']}/{metadata_summary['total_files']} files with metadata")
+            
+            if metadata_summary['files_with_errors'] > 0:
+                self.logger.warning(f"{metadata_summary['files_with_errors']} files had metadata extraction errors")
         
     def sort_files(self):
         """Sort discovered files according to the configured strategy.
