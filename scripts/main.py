@@ -100,16 +100,8 @@ def collect_user_preferences():
     
     return source_path, files_per_folder, file_type_category, sort_mode
 
-def main():
-    """Main entry point for the file organization application.
-    
-    Handles the overall program flow:
-    1. Collects user input
-    2. Creates MediaFileOrganizer instance
-    3. Executes file organization
-    4. Displays results
-    5. Handles exceptions and cleanup
-    """
+def run_organization():
+    """Execute a single file organization operation."""
     try:
         print("=== Media File Organizer ===")
         print("Organize your media files into numbered folders with custom sorting and filtering.")
@@ -140,15 +132,51 @@ def main():
         if result.files_failed > 0:
             print(f"\n⚠️  {result.files_failed} files failed to move")
             
+        return True
+            
     except KeyboardInterrupt:
         print("\n\nOperation cancelled by user.")
-        sys.exit(1)
+        return False
     except Exception as e:
         print(f"\nUnexpected error: {e}")
-        sys.exit(1)
-    
-    print("\nDONE")
-    input("Press any key to end.")
+        return False
+
+def main():
+    """Main entry point with menu loop."""
+    while True:
+        try:
+            # Clear screen for better UX (optional)
+            import os
+            os.system('cls' if os.name == 'nt' else 'clear')
+            
+            success = run_organization()
+            
+            if success:
+                print("\nDONE")
+            else:
+                print("\nOperation completed with issues or was cancelled.")
+            
+            # Ask user if they want to continue
+            print("\n" + "="*50)
+            choice = input("Would you like to organize another folder? (y/n): ").strip().lower()
+            
+            if choice in ['n', 'no', 'exit', 'quit']:
+                print("\nThank you for using Media File Organizer!")
+                break
+            elif choice in ['y', 'yes', '']:
+                continue  # Loop back to main menu
+            else:
+                print("Invalid choice. Exiting...")
+                break
+                
+        except KeyboardInterrupt:
+            print("\n\nExiting Media File Organizer...")
+            break
+        except Exception as e:
+            print(f"\nUnexpected error in main loop: {e}")
+            choice = input("Continue anyway? (y/n): ").strip().lower()
+            if choice not in ['y', 'yes']:
+                break
 
 if __name__ == "__main__":
     # Configure logging

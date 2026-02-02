@@ -4,7 +4,7 @@ import shutil
 from pathlib import Path
 import sys
 import os
-from media_file_organizer import MediaFileOrganizer, OrganizationResult, FILE_TYPE_CATEGORIES, FOLDER_NAME_TEMPLATE
+from media_file_organizer import MediaFileOrganizer, OrganizationResult, FILE_TYPE_CATEGORIES, FOLDER_NAME_TEMPLATE, ALL_EXTENSIONS, VIDEO_EXTENSIONS, AUDIO_EXTENSIONS, IMAGE_EXTENSIONS, DOCUMENT_EXTENSIONS, ARCHIVE_EXTENSIONS
 
 # Add the scripts directory to the path so we can import our modules
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -53,12 +53,12 @@ class TestMediaFileOrganizer(unittest.TestCase):
         self.assertEqual(organizer.files_per_folder, 3)
         self.assertEqual(organizer.sort_mode, MediaFileOrganizer.SORT_ALPHABETICAL)
         self.assertEqual(organizer.file_type_category, '1')
-        self.assertEqual(organizer.extensions, MediaFileOrganizer.ALL_EXTENSIONS)
+        self.assertEqual(organizer.extensions, ALL_EXTENSIONS)
         
         # Test with video files only
         video_organizer = MediaFileOrganizer(self.source_dir, 3, MediaFileOrganizer.SORT_ALPHABETICAL, '2')
         self.assertEqual(video_organizer.file_type_category, '2')
-        self.assertEqual(video_organizer.extensions, MediaFileOrganizer.VIDEO_EXTENSIONS)
+        self.assertEqual(video_organizer.extensions, VIDEO_EXTENSIONS)
     
     def test_discover_files_collects_supported_extensions(self):
         """Test that discover_files only collects supported file types"""
@@ -211,24 +211,24 @@ class TestMediaFileOrganizer(unittest.TestCase):
     def test_file_type_categories(self):
         """Test that file type categories are properly defined"""
         # Test that all categories exist
-        self.assertIn('1', MediaFileOrganizer.FILE_TYPE_CATEGORIES)
-        self.assertIn('2', MediaFileOrganizer.FILE_TYPE_CATEGORIES)
-        self.assertIn('3', MediaFileOrganizer.FILE_TYPE_CATEGORIES)
-        self.assertIn('4', MediaFileOrganizer.FILE_TYPE_CATEGORIES)
-        self.assertIn('5', MediaFileOrganizer.FILE_TYPE_CATEGORIES)
-        self.assertIn('6', MediaFileOrganizer.FILE_TYPE_CATEGORIES)
+        self.assertIn('1', FILE_TYPE_CATEGORIES)
+        self.assertIn('2', FILE_TYPE_CATEGORIES)
+        self.assertIn('3', FILE_TYPE_CATEGORIES)
+        self.assertIn('4', FILE_TYPE_CATEGORIES)
+        self.assertIn('5', FILE_TYPE_CATEGORIES)
+        self.assertIn('6', FILE_TYPE_CATEGORIES)
         
         # Test category names
-        self.assertEqual(MediaFileOrganizer.FILE_TYPE_CATEGORIES['1']['name'], 'All Files')
-        self.assertEqual(MediaFileOrganizer.FILE_TYPE_CATEGORIES['2']['name'], 'Video Files Only')
-        self.assertEqual(MediaFileOrganizer.FILE_TYPE_CATEGORIES['3']['name'], 'Audio Files Only')
+        self.assertEqual(FILE_TYPE_CATEGORIES['1']['name'], 'All Files')
+        self.assertEqual(FILE_TYPE_CATEGORIES['2']['name'], 'Video Files Only')
+        self.assertEqual(FILE_TYPE_CATEGORIES['3']['name'], 'Audio Files Only')
         
         # Test that extensions are lists
-        self.assertIsInstance(MediaFileOrganizer.FILE_TYPE_CATEGORIES['1']['extensions'], list)
-        self.assertIsInstance(MediaFileOrganizer.FILE_TYPE_CATEGORIES['2']['extensions'], list)
+        self.assertIsInstance(FILE_TYPE_CATEGORIES['1']['extensions'], list)
+        self.assertIsInstance(FILE_TYPE_CATEGORIES['2']['extensions'], list)
         
         # Test that video extensions include expected formats
-        video_exts = MediaFileOrganizer.FILE_TYPE_CATEGORIES['2']['extensions']
+        video_exts = FILE_TYPE_CATEGORIES['2']['extensions']
         self.assertIn('.mp4', video_exts)
         self.assertIn('.mkv', video_exts)
         self.assertIn('.avi', video_exts)
