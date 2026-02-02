@@ -233,6 +233,67 @@ class TestMediaFileOrganizer(unittest.TestCase):
         self.assertIn('.mkv', video_exts)
         self.assertIn('.avi', video_exts)
 
+    def test_organize_files_by_date(self):
+        """Test that organize_files_by_date creates proper date structure"""
+        # Create a separate test directory for this test
+        import time
+        from datetime import datetime, timedelta
+        
+        test_dir = Path(tempfile.mkdtemp())
+        source_dir = test_dir / "source"
+        source_dir.mkdir()
+        
+        try:
+            base_time = datetime(2024, 1, 15, 10, 0, 0)
+            test_files_with_dates = [
+                ("video1.mp4", base_time),
+                ("video2.mkv", base_time + timedelta(days=1)),  # Next day
+                ("video3.mp4", base_time),  # Same day as first
+                ("video4.mkv", base_time + timedelta(days=2)),  # Two days later
+            ]
+            
+            # Create files with specific modification times
+            for filename, mod_time in test_files_with_dates:
+                file_path = source_dir / filename
+                file_path.touch()
+                # Set modification time
+                mod_timestamp = mod_time.timestamp()
+                os.utime(file_path, (mod_timestamp, mod_timestamp))
+            
+            organizer = MediaFileOrganizer(source_dir, None, MediaFileOrganizer.SORT_BY_DATE, '2')
+            result = organizer.organize_files_by_date()
+            
+            # Check that organization was successful
+            self.assertTrue(result.success)
+            self.assertEqual(result.files_moved, 4)
+            self.assertEqual(result.files_failed, 0)
+            
+            # Check that date folders were created
+            year_folder = source_dir / "2024"
+            self.assertTrue(year_folder.exists())
+            
+            jan_folder = year_folder / "01-January"
+            self.assertTrue(jan_folder.exists())
+            
+            day_15_folder = jan_folder / "15"
+            self.assertTrue(day_15_folder.exists())
+            
+            day_16_folder = jan_folder / "16"
+            self.assertTrue(day_16_folder.exists())
+            
+            day_17_folder = jan_folder / "17"
+            self.assertTrue(day_17_folder.exists())
+            
+            # Check files are in correct day folders
+            self.assertTrue((day_15_folder / "video1.mp4").exists())
+            self.assertTrue((day_15_folder / "video3.mp4").exists())
+            self.assertTrue((day_16_folder / "video2.mkv").exists())
+            self.assertTrue((day_17_folder / "video4.mkv").exists())
+            
+        finally:
+            # Clean up the test directory
+            shutil.rmtree(test_dir)
+
 if __name__ == '__main__':
     # Configure logging for tests
     import logging

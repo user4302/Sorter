@@ -21,12 +21,13 @@ def collect_user_preferences():
     
     Prompts the user for:
     1. Source directory path
-    2. Number of files per folder
-    3. File type category
-    4. Sorting mode (alphabetical or by date)
+    2. Organization type (number per folder or by date)
+    3. Number of files per folder (if applicable)
+    4. File type category
+    5. Sorting mode (alphabetical or by date)
     
     Returns:
-        tuple: (source_path, files_per_folder, file_type_category, sort_mode)
+        tuple: (source_path, files_per_folder, file_type_category, sort_mode, organization_type)
     """
     # Get source directory
     while True:
@@ -45,23 +46,42 @@ def collect_user_preferences():
         else:
             break
     
-    # Get files per folder
+    # Get organization type
     while True:
-        try:
-            files_per_folder = int(input("Input number of files per folder: "))
-            if files_per_folder <= 0:
-                print("Number of files per folder must be greater than 0.")
-                continue
-            if files_per_folder > MAX_FILES_PER_FOLDER_WARNING:
-                print("Warning: Large number of files per folder may be unwieldy. Continue? (y/n)")
-                confirm = input().lower()
-                if confirm != 'y':
-                    continue
-        except ValueError:
-            print("Invalid input, only integers are allowed.")
-            continue
-        else:
+        print("\nChoose organization type:")
+        print("1. Number per folder (e.g., 'Folder 1 (10 Files)')")
+        print("2. By date (Year/Month/Day structure)")
+        org_choice = input("Enter choice (1 or 2): ").strip()
+        
+        if org_choice == "2":
+            organization_type = "date"
+            files_per_folder = None  # Not applicable for date organization
+            print("Files will be organized by date: Year/Month/Day")
             break
+        elif org_choice == "1":
+            organization_type = "number"
+            # Get files per folder for number-based organization
+            while True:
+                try:
+                    files_per_folder = int(input("Input number of files per folder: "))
+                    if files_per_folder <= 0:
+                        print("Number of files per folder must be greater than 0.")
+                        continue
+                    if files_per_folder > MAX_FILES_PER_FOLDER_WARNING:
+                        print("Warning: Large number of files per folder may be unwieldy. Continue? (y/n)")
+                        confirm = input().lower()
+                        if confirm != 'y':
+                            continue
+                except ValueError:
+                    print("Invalid input, only integers are allowed.")
+                    continue
+                else:
+                    break
+            print(f"Files will be organized in groups of {files_per_folder}")
+            break
+        else:
+            print("Invalid choice. Please enter 1 or 2.")
+            continue
     
     # Get file type category
     while True:
@@ -79,26 +99,32 @@ def collect_user_preferences():
             print("Invalid choice. Please enter a number between 1 and 6.")
             continue
     
-    # Get sorting mode
-    while True:
-        print("\nChoose sorting mode:")
-        print("1. Alphabetical (default)")
-        print("2. By date (oldest to newest)")
-        sort_choice = input("Enter choice (1 or 2): ").strip()
-        
-        if sort_choice == "2":
-            sort_mode = MediaFileOrganizer.SORT_BY_DATE
-            print("Files will be sorted by modification date (oldest to newest)")
-            break
-        elif sort_choice == "1" or sort_choice == "":
-            sort_mode = MediaFileOrganizer.SORT_ALPHABETICAL
-            print("Files will be sorted alphabetically")
-            break
-        else:
-            print("Invalid choice. Please enter 1 or 2.")
-            continue
+    # Get sorting mode (only for number-based organization)
+    sort_mode = MediaFileOrganizer.SORT_ALPHABETICAL  # Default
+    if organization_type == "number":
+        while True:
+            print("\nChoose sorting mode:")
+            print("1. Alphabetical (default)")
+            print("2. By date (oldest to newest)")
+            sort_choice = input("Enter choice (1 or 2): ").strip()
+            
+            if sort_choice == "2":
+                sort_mode = MediaFileOrganizer.SORT_BY_DATE
+                print("Files will be sorted by modification date (oldest to newest)")
+                break
+            elif sort_choice == "1" or sort_choice == "":
+                sort_mode = MediaFileOrganizer.SORT_ALPHABETICAL
+                print("Files will be sorted alphabetically")
+                break
+            else:
+                print("Invalid choice. Please enter 1 or 2.")
+                continue
+    else:
+        # For date organization, always sort by date
+        sort_mode = MediaFileOrganizer.SORT_BY_DATE
+        print("Files will be sorted by modification date (oldest to newest)")
     
-    return source_path, files_per_folder, file_type_category, sort_mode
+    return source_path, files_per_folder, file_type_category, sort_mode, organization_type
 
 def run_organization():
     """Execute a single file organization operation."""
@@ -107,16 +133,23 @@ def run_organization():
         print("Organize your media files into numbered folders with custom sorting and filtering.")
         print()
         
-        source_path, files_per_folder, file_type_category, sort_mode = collect_user_preferences()
+        source_path, files_per_folder, file_type_category, sort_mode, organization_type = collect_user_preferences()
         
         # Display operation summary
         category_name = FILE_TYPE_CATEGORIES[file_type_category]['name']
-        sort_description = "by date (oldest to newest)" if sort_mode == MediaFileOrganizer.SORT_BY_DATE else "alphabetically"
-        print(f'\nMaking folders of {files_per_folder} {category_name.lower()} in {source_path}, sorted {sort_description}\n')
+        if organization_type == "date":
+            print(f'\nOrganizing {category_name.lower()} in {source_path} by date (Year/Month/Day)\n')
+        else:
+            sort_description = "by date (oldest to newest)" if sort_mode == MediaFileOrganizer.SORT_BY_DATE else "alphabetically"
+            print(f'\nMaking folders of {files_per_folder} {category_name.lower()} in {source_path}, sorted {sort_description}\n')
         
         # Create organizer and run organization
         organizer = MediaFileOrganizer(source_path, files_per_folder, sort_mode, file_type_category)
-        result = organizer.organize_files_into_folders()
+        
+        if organization_type == "date":
+            result = organizer.organize_files_by_date()
+        else:
+            result = organizer.organize_files_into_folders()
         
         # Display operation results
         if result.success:

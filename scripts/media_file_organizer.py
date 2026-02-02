@@ -274,6 +274,138 @@ class MediaFileOrganizer:
             result.errors.append(f"Organization failed: {str(e)}")
             return result
 
+    def organize_files_by_date(self):
+        """Organize files into date-based folder structure (Year/Month/Day).
+        
+        Creates a hierarchical folder structure based on file modification dates:
+        - Year folder (e.g., "2024")
+        - Month folder (e.g., "01-January") 
+        - Day folder (e.g., "15")
+        Files are placed in their corresponding day folders.
+        
+        Returns:
+            OrganizationResult: Object containing organization results and errors
+        """
+        try:
+            # Validate source path first
+            if not self.source_path.exists():
+                result = OrganizationResult()
+                result.success = False
+                result.errors.append(f"Source path does not exist: {self.source_path}")
+                return result
+            elif not self.source_path.is_dir():
+                result = OrganizationResult()
+                result.success = False
+                result.errors.append(f"Source path must be a directory: {self.source_path}")
+                return result
+                
+            self.discover_files()
+            
+            if not self.discovered_files:
+                self.logger.warning("No supported files found")
+                result = OrganizationResult()
+                result.success = True  # No files to organize is not an error
+                return result
+            
+            result = OrganizationResult()
+            
+            print(f"\n🚀 Starting date organization of {len(self.discovered_files)} files...")
+            print(f"📁 Structure: Year/Month/Day")
+            print("="*60)
+            
+            # Group files by date
+            date_groups = {}
+            for file_info in self.discovered_files:
+                mod_time = file_info['mod_time']
+                year = mod_time.year
+                month = mod_time.month
+                day = mod_time.day
+                
+                date_key = (year, month, day)
+                if date_key not in date_groups:
+                    date_groups[date_key] = []
+                date_groups[date_key].append(file_info)
+            
+            # Sort dates chronologically
+            sorted_dates = sorted(date_groups.keys())
+            
+            # Process each date group
+            for year, month, day in sorted_dates:
+                files_in_date = date_groups[(year, month, day)]
+                
+                # Create folder names
+                year_folder = self.source_path / str(year)
+                month_names = ["January", "February", "March", "April", "May", "June",
+                              "July", "August", "September", "October", "November", "December"]
+                month_folder = year_folder / f"{month:02d}-{month_names[month-1]}"
+                day_folder = month_folder / f"{day:02d}"
+                
+                # Show date header
+                date_str = f"{year}-{month:02d}-{day:02d}"
+                print(f"📅 {date_str} ({len(files_in_date)} files)")
+                
+                # Create directory structure if needed
+                for folder_path in [year_folder, month_folder, day_folder]:
+                    if not folder_path.exists():
+                        try:
+                            folder_path.mkdir()
+                            result.folders_created += 1
+                            self.logger.debug(f"Created folder: {folder_path}")
+                        except Exception as e:
+                            print(f"❌ Failed to create folder {folder_path.name}: {e}")
+                            self.logger.error(f"Failed to create folder {folder_path}: {e}")
+                            continue
+                
+                # Move files to day folder
+                for file_info in files_in_date:
+                    source_file = file_info['path'] / file_info['file']
+                    dest_file = day_folder / file_info['file']
+
+                    try:
+                        shutil.move(str(source_file), str(dest_file))
+                        
+                        # Clean output with FROM/TO indicators
+                        file_name = file_info['file']
+                        from_folder = source_file.parent.name
+                        to_folder = day_folder.relative_to(self.source_path)
+                        
+                        print(f"   📄 {file_name}")
+                        print(f"       FROM: {from_folder} → TO: {to_folder}")
+                        
+                        result.files_moved += 1
+                    except OSError as e:
+                        print(f"   ❌ ERROR moving {file_info['file']}")
+                        print(f"       FROM: {source_file.parent.name} → TO: {day_folder.name}")
+                        print(f"       ⚠️  {e}")
+                        
+                        self.errors.append(f"Failed to move {file_info['file']}: {e}")
+                        result.files_failed += 1
+
+            result.success = len(self.errors) == 0
+            result.errors.extend(self.errors)  # Copy errors to result
+            
+            # Print summary table
+            print("\n" + "="*60)
+            print("📊 ORGANIZATION SUMMARY")
+            print("="*60)
+            print(f"✅ Files moved successfully: {result.files_moved}")
+            print(f"❌ Files failed to move:    {result.files_failed}")
+            print(f"📁 Folders created:        {result.folders_created}")
+            print(f"🎯 Success rate:           {result.files_moved/(result.files_moved + result.files_failed)*100:.1f}%" if (result.files_moved + result.files_failed) > 0 else "🎯 Success rate:           100.0%")
+            print("="*60)
+            
+            if result.files_failed > 0:
+                print(f"\n⚠️  {result.files_failed} files failed to move. Check the errors above.")
+            
+            return result
+            
+        except Exception as e:
+            self.logger.error(f"Unexpected error during date organization: {e}")
+            result = OrganizationResult()
+            result.success = False
+            result.errors.append(f"Date organization failed: {str(e)}")
+            return result
+
 class OrganizationResult:
     """Data class to store organization operation results.
     

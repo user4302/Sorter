@@ -8,16 +8,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- Initial project structure
-- Command-line interface for file organization
-- GUI interface using Tkinter
-- Support for .mp4 and .mkv file formats
-- Alphabetical file sorting
-- Customizable files per folder
+- Dual organization modes: number per folder and date-based (Year/Month/Day)
+- Menu loop for continuous operations without restarting
+- Date-based folder structure creation
+- Comprehensive test coverage for date organization functionality
+- Organization type selection in main menu
 
 ### Features
 - Recursive directory scanning
 - Automatic folder creation with naming convention
+- File type filtering (video, audio, image, document, archive)
+- Progress reporting and error handling
+- Cross-platform compatibility with pathlib
+- Command-line interface for file organization
+- GUI interface using Tkinter
+- Support for multiple file formats (.mp4, .mkv, .avi, .mp3, .wav, .jpg, .png, .pdf, etc.)
+- Alphabetical and date-based file sorting
+- Customizable files per folder
 - Real-time file movement feedback
 - Input validation for directory paths and file counts
 
