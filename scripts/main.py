@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Media File Organizer - Main Entry Point
+Sorter - Main Entry Point
 
-This is the main entry point for the Media File Organizer application.
-It provides a command-line interface for organizing media files into numbered folders.
+This is the main entry point for the Sorter application.
+It provides a command-line interface for organizing files with multiple sorting strategies.
 
 Usage:
     python main.py
@@ -13,8 +13,9 @@ import sys
 import logging
 from pathlib import Path
 
-# Import the core organizer class
-from media_file_organizer import MediaFileOrganizer, FILE_TYPE_CATEGORIES, FOLDER_NAME_TEMPLATE, MAX_FILES_PER_FOLDER_WARNING
+# Import the core organizer class and constants
+from sorter.core.organizer import MediaFileOrganizer
+from sorter.utils.constants import FILE_TYPE_CATEGORIES, FOLDER_NAME_TEMPLATE, MAX_FILES_PER_FOLDER_WARNING
 
 def collect_user_preferences():
     """Collect and validate user input for file organization.
@@ -129,8 +130,8 @@ def collect_user_preferences():
 def run_organization():
     """Execute a single file organization operation."""
     try:
-        print("=== Sorter ===")
-        print("Smart file organization tool with dual modes: numbered folders and date-based sorting.")
+        print("=== Media File Organizer ===")
+        print("Organize your media files into numbered folders with custom sorting and filtering.")
         print()
         
         source_path, files_per_folder, file_type_category, sort_mode, organization_type = collect_user_preferences()
@@ -194,7 +195,7 @@ def main():
             choice = input("Would you like to organize another folder? (y/n): ").strip().lower()
             
             if choice in ['n', 'no', 'exit', 'quit']:
-                print("\nThank you for using Sorter!")
+                print("\nThank you for using Media File Organizer!")
                 break
             elif choice in ['y', 'yes', '']:
                 continue  # Loop back to main menu
@@ -203,7 +204,7 @@ def main():
                 break
                 
         except KeyboardInterrupt:
-            print("\n\nExiting Sorter...")
+            print("\n\nExiting Media File Organizer...")
             break
         except Exception as e:
             print(f"\nUnexpected error in main loop: {e}")

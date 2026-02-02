@@ -13,11 +13,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Date-based folder structure creation
 - Comprehensive test coverage for date organization functionality
 - Organization type selection in main menu
+- Modular architecture with sorter package structure
+- Comprehensive automated test suite with 27 tests
+- Size-based sorting categories (small, medium, large, huge)
+- Video duration categories (short, medium, long, extended)
+- Image resolution categories (low, medium, high, ultra)
+- Metadata extraction priority configuration
+- Test runner script with detailed reporting
 
 ### Changed
 - Project renamed from "Sort Into Folders Of X" to "Sorter"
 - Updated all documentation and references to reflect new name
 - Simplified CLI command structure and project branding
+- Refactored monolithic code into modular package structure
+- Extracted constants to centralized configuration module
+- Split MediaFileOrganizer and OrganizationResult into separate modules
+- Removed old test files and replaced with modular test suite
+- Updated imports throughout codebase to use new structure
 
 ### Features
 - Recursive directory scanning

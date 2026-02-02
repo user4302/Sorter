@@ -13,26 +13,14 @@ import logging
 from pathlib import Path
 from datetime import datetime
 
-# Configuration constants for file organization
-VIDEO_EXTENSIONS = ['.mp4', '.mkv', '.avi', '.mov', '.wmv', '.flv', '.webm']
-AUDIO_EXTENSIONS = ['.mp3', '.wav', '.flac', '.aac', '.ogg', '.wma', '.m4a']
-IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.tiff', '.webp', '.svg']
-DOCUMENT_EXTENSIONS = ['.pdf', '.doc', '.docx', '.txt', '.rtf', '.odt', '.xls', '.xlsx', '.ppt', '.pptx']
-ARCHIVE_EXTENSIONS = ['.zip', '.rar', '.7z', '.tar', '.gz', '.bz2']
-ALL_EXTENSIONS = VIDEO_EXTENSIONS + AUDIO_EXTENSIONS + IMAGE_EXTENSIONS + DOCUMENT_EXTENSIONS + ARCHIVE_EXTENSIONS
+# Import constants from utils
+from sorter.utils.constants import (
+    FILE_TYPE_CATEGORIES, SORT_ALPHABETICAL, SORT_BY_DATE,
+    FOLDER_NAME_TEMPLATE, MAX_FILES_PER_FOLDER_WARNING
+)
 
-# File type categories
-FILE_TYPE_CATEGORIES = {
-    '1': {'name': 'All Files', 'extensions': ALL_EXTENSIONS},
-    '2': {'name': 'Video Files Only', 'extensions': VIDEO_EXTENSIONS},
-    '3': {'name': 'Audio Files Only', 'extensions': AUDIO_EXTENSIONS},
-    '4': {'name': 'Image Files Only', 'extensions': IMAGE_EXTENSIONS},
-    '5': {'name': 'Document Files Only', 'extensions': DOCUMENT_EXTENSIONS},
-    '6': {'name': 'Archive Files Only', 'extensions': ARCHIVE_EXTENSIONS}
-}
-
-FOLDER_NAME_TEMPLATE = "{index} ({count} Files)"  # Template for folder names
-MAX_FILES_PER_FOLDER_WARNING = 1000  # Threshold for warning about large folder capacity
+# Import models
+from sorter.core.models import OrganizationResult
 
 class MediaFileOrganizer:
     """Advanced class for organizing media files into numbered folders.
@@ -57,10 +45,6 @@ class MediaFileOrganizer:
         SORT_BY_DATE: Constant for date-based sorting mode
     """
     
-    
-    # Sorting mode constants
-    SORT_ALPHABETICAL = 'alphabetical'  # Sort files alphabetically by name
-    SORT_BY_DATE = 'date'  # Sort files by modification time (oldest first)
 
     def __init__(self, source_path, files_per_folder, sort_mode=SORT_ALPHABETICAL, file_type_category='1'):
         """Initialize the MediaFileOrganizer with configuration.
@@ -77,93 +61,91 @@ class MediaFileOrganizer:
         self.file_type_category = file_type_category
         self.extensions = FILE_TYPE_CATEGORIES[file_type_category]['extensions']
         
-        # Runtime state variables
-        self.file_counter = 0  # Counter for files in current folder
-        self.folder_number = 1  # Current folder number for naming
-        self.discovered_files = []  # List of discovered files with metadata
-        self.errors = []  # List of errors encountered during processing
-        
-        # Setup logging for this instance
+        # Setup logging
         self.logger = self._setup_logger()
-    
+        
+        # Track errors and statistics
+        self.errors = []
+        self.discovered_files = []
+        
     def _setup_logger(self):
-        """Configure and return a logger instance for this organizer.
-        
-        Returns:
-            logging.Logger: Configured logger with unique name and console handler
-        """
-        # Create unique logger name using instance ID to avoid conflicts
-        logger = logging.getLogger(f"{__name__}.{id(self)}")
-        logger.setLevel(logging.WARNING)
-        
-        # Add console handler if not already present
+        """Setup logger for the organizer instance."""
+        logger = logging.getLogger(f"MediaFileOrganizer.{id(self)}")
         if not logger.handlers:
             handler = logging.StreamHandler()
             formatter = logging.Formatter('%(levelname)s: %(message)s')
             handler.setFormatter(formatter)
             logger.addHandler(handler)
-        
+            logger.setLevel(logging.INFO)
         return logger
-
-    def discover_files(self):
-        """Discover and collect all supported files from the source directory.
         
-        Recursively walks through the source directory and collects all files
-        with supported extensions, along with their metadata including modification time.
+    def discover_files(self):
+        """Discover all supported files in the source directory and subdirectories.
+        
+        Scans the source directory recursively and collects metadata for all files
+        with extensions matching the configured file type category.
+        """
+        self.discovered_files = []
+        
+        if not self.source_path.exists():
+            self.logger.error(f"Source path does not exist: {self.source_path}")
+            return
+            
+        if not self.source_path.is_dir():
+            self.logger.error(f"Source path is not a directory: {self.source_path}")
+            return
+            
+        self.logger.info(f"Scanning {self.source_path} for {FILE_TYPE_CATEGORIES[self.file_type_category]['name'].lower()}...")
+        
+        # Walk through directory tree
+        for file_path in self.source_path.rglob('*'):
+            if file_path.is_file() and file_path.suffix.lower() in self.extensions:
+                try:
+                    # Get file metadata
+                    stat = file_path.stat()
+                    file_info = {
+                        'path': file_path.parent,
+                        'file': file_path.name,
+                        'size': stat.st_size,
+                        'mod_time': datetime.fromtimestamp(stat.st_mtime),
+                        'ext': file_path.suffix.lower()
+                    }
+                    self.discovered_files.append(file_info)
+                except (OSError, PermissionError) as e:
+                    self.logger.warning(f"Cannot access {file_path}: {e}")
+                    self.errors.append(f"Cannot access {file_path}: {e}")
+        
+        self.logger.info(f"Found {len(self.discovered_files)} files")
+        
+    def sort_files(self):
+        """Sort discovered files according to the configured sort mode.
         
         Returns:
-            List[Dict]: List of file information dictionaries
-            
-        Raises:
-            Exception: If directory scanning encounters an error
+            list: Sorted list of file information dictionaries
         """
-        try:
-            # Recursively walk through source directory
-            for path, subdirs, files in os.walk(self.source_path):
-                files.sort()  # Sort for consistent processing order
-                
-                # Process each file in current directory
-                for file in files:
-                    # Check if file has supported extension
-                    if any(file.endswith(ext) for ext in self.extensions):
-                        file_path = Path(path) / file
-                        
-                        # Get file modification time for date sorting
-                        mod_time = datetime.fromtimestamp(file_path.stat().st_mtime)
-                        
-                        # Store file info with metadata
-                        self.discovered_files.append({
-                            'path': Path(path),  # Parent directory path
-                            'file': file,  # Filename
-                            'mod_time': mod_time  # Modification timestamp
-                        })
+        if not self.discovered_files:
+            self.discover_files()
             
-            self.logger.info(f"Found {len(self.discovered_files)} files to organize")
-            return self.discovered_files
-        except Exception as e:
-            self.logger.error(f"Error scanning directory {self.source_path}: {e}")
-            raise
-
-    def sort_files(self):
-        """Sort the discovered files based on the selected sorting mode.
-        
-        Sorts files either alphabetically by filename or by modification time
-        (oldest first) depending on the configured sort_mode.
-        """
-        if self.sort_mode == self.SORT_BY_DATE:
-            # Sort by modification time (oldest files first)
-            self.discovered_files.sort(key=lambda x: x['mod_time'])
-            self.logger.debug("Sorted files by date (oldest to newest)")
+        if self.sort_mode == SORT_ALPHABETICAL:
+            # Sort alphabetically by filename (case-insensitive)
+            sorted_files = sorted(self.discovered_files, key=lambda x: x['file'].lower())
+            self.logger.info("Files sorted alphabetically")
+        elif self.sort_mode == SORT_BY_DATE:
+            # Sort by modification time (oldest first)
+            sorted_files = sorted(self.discovered_files, key=lambda x: x['mod_time'])
+            self.logger.info("Files sorted by modification date (oldest first)")
         else:
-            # Sort alphabetically by filename (default behavior)
-            self.discovered_files.sort(key=lambda k: k['file'])
-            self.logger.debug("Sorted files alphabetically")
-
-    def organize_files_into_folders(self):
-        """Organize the sorted files into numbered folders.
+            # Default to alphabetical if unknown sort mode
+            sorted_files = sorted(self.discovered_files, key=lambda x: x['file'].lower())
+            self.logger.warning(f"Unknown sort mode '{self.sort_mode}', using alphabetical")
+            
+        return sorted_files
         
-        Creates output folders with specified capacity and moves files into them.
-        Handles errors and logging throughout the process.
+    def organize_files_into_folders(self):
+        """Organize discovered files into numbered folders with specified capacity.
+        
+        Creates numbered folders in the source directory and moves files into them
+        according to the configured sorting mode and capacity limits.
         
         Returns:
             OrganizationResult: Object containing organization results and errors
@@ -182,7 +164,6 @@ class MediaFileOrganizer:
                 return result
                 
             self.discover_files()
-            self.sort_files()
             
             if not self.discovered_files:
                 self.logger.warning("No supported files found")
@@ -190,63 +171,65 @@ class MediaFileOrganizer:
                 result.success = True  # No files to organize is not an error
                 return result
             
-            result = OrganizationResult()
+            # Sort files according to configured mode
+            sorted_files = self.sort_files()
             
-            print(f"\n🚀 Starting organization of {len(self.discovered_files)} files...")
+            result = OrganizationResult()
+            folder_count = 0
+            files_in_current_folder = 0
+            current_folder = None
+            
+            print(f"\n🚀 Starting organization of {len(sorted_files)} files...")
             print(f"📁 Target: {self.files_per_folder} files per folder")
             print("="*60)
             
-            # Track current folder for output formatting
-            current_folder = None
-            
-            for file_info in self.discovered_files:
-                new_directory = self.source_path / FOLDER_NAME_TEMPLATE.format(index=self.folder_number, count=self.files_per_folder)
+            for file_info in sorted_files:
+                # Create new folder if needed
+                if current_folder is None or files_in_current_folder >= self.files_per_folder:
+                    folder_count += 1
+                    folder_name = FOLDER_NAME_TEMPLATE.format(index=folder_count, count=self.files_per_folder)
+                    current_folder = self.source_path / folder_name
+                    
+                    # Create folder if it doesn't exist
+                    if not current_folder.exists():
+                        try:
+                            current_folder.mkdir()
+                            result.folders_created += 1
+                            self.logger.debug(f"Created folder: {current_folder}")
+                        except Exception as e:
+                            print(f"❌ Failed to create folder {folder_name}: {e}")
+                            self.logger.error(f"Failed to create folder {current_folder}: {e}")
+                            self.errors.append(f"Failed to create folder {folder_name}: {e}")
+                            continue
+                    
+                    files_in_current_folder = 0
+                    print(f"\n📁 {folder_name}")
                 
-                # Show folder name once when it changes
-                folder_name = f"Folder {self.folder_number}"
-                if current_folder != folder_name:
-                    if current_folder is not None:  # Add separator between folders
-                        print()
-                    print(f"📁 {folder_name}")
-                    current_folder = folder_name
-                
-                if not new_directory.exists():
-                    try:
-                        new_directory.mkdir()
-                        result.folders_created += 1
-                        self.logger.debug(f"Created folder: {new_directory}")
-                    except Exception as e:
-                        print(f"❌ Failed to create folder {new_directory.name}: {e}")
-                        self.logger.error(f"Failed to create folder {new_directory}: {e}")
-                        continue
-
+                # Move file to current folder
                 source_file = file_info['path'] / file_info['file']
-                dest_file = new_directory / file_info['file']
-
+                dest_file = current_folder / file_info['file']
+                
                 try:
                     shutil.move(str(source_file), str(dest_file))
                     
                     # Clean output with FROM/TO indicators
                     file_name = file_info['file']
                     from_folder = source_file.parent.name
-                    to_folder = new_directory.name
+                    to_folder = current_folder.name
                     
                     print(f"   📄 {file_name}")
                     print(f"       FROM: {from_folder} → TO: {to_folder}")
                     
                     result.files_moved += 1
+                    files_in_current_folder += 1
+                    
                 except OSError as e:
                     print(f"   ❌ ERROR moving {file_info['file']}")
-                    print(f"       FROM: {source_file.parent.name} → TO: {new_directory.name}")
+                    print(f"       FROM: {source_file.parent.name} → TO: {current_folder.name}")
                     print(f"       ⚠️  {e}")
                     
                     self.errors.append(f"Failed to move {file_info['file']}: {e}")
                     result.files_failed += 1
-
-                self.file_counter += 1
-                if self.file_counter == self.files_per_folder:
-                    self.folder_number += 1
-                    self.file_counter = 0
 
             result.success = len(self.errors) == 0
             result.errors.extend(self.errors)  # Copy errors to result
@@ -264,7 +247,6 @@ class MediaFileOrganizer:
             if result.files_failed > 0:
                 print(f"\n⚠️  {result.files_failed} files failed to move. Check the errors above.")
             
-            # Logger disabled to avoid duplicate output - using print statements only
             return result
             
         except Exception as e:
@@ -405,25 +387,3 @@ class MediaFileOrganizer:
             result.success = False
             result.errors.append(f"Date organization failed: {str(e)}")
             return result
-
-class OrganizationResult:
-    """Data class to store organization operation results.
-    
-    Contains information about the success of the operation, number of files
-    processed, and any errors encountered.
-    
-    Attributes:
-        success (bool): Whether the operation completed without errors
-        files_moved (int): Number of files successfully moved
-        files_failed (int): Number of files that failed to move
-        folders_created (int): Number of output folders created
-        errors (list): List of error messages encountered
-    """
-    
-    def __init__(self):
-        """Initialize OrganizationResult with default values."""
-        self.success = False  # Operation success status
-        self.files_moved = 0  # Count of successfully moved files
-        self.files_failed = 0  # Count of failed file moves
-        self.folders_created = 0  # Count of created folders
-        self.errors = []  # List of error messages
