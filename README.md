@@ -423,7 +423,7 @@ This project is licensed under the MIT License - see [LICENSE](LICENSE) for deta
 
 ## Support & Contact 👋
 
-For any questions, bug reports, feature requests, or security concerns, please open an issue on GitLab: https://gitlab.com/user4302_Projects/coding/python/sort-into-folders-of-x/-/issues
+For any questions, bug reports, feature requests, or security concerns, please open an issue on GitLab: https://gitlab.com/user4302_Projects/coding/python/sorter/-/issues
 
 No email or direct messaging support is available.
 
