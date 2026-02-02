@@ -57,23 +57,6 @@ class MediaFileOrganizer:
         SORT_BY_DATE: Constant for date-based sorting mode
     """
     
-    # Configuration constants
-    VIDEO_EXTENSIONS = ['.mp4', '.mkv', '.avi', '.mov', '.wmv', '.flv', '.webm']
-    AUDIO_EXTENSIONS = ['.mp3', '.wav', '.flac', '.aac', '.ogg', '.wma', '.m4a']
-    IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.tiff', '.webp', '.svg']
-    DOCUMENT_EXTENSIONS = ['.pdf', '.doc', '.docx', '.txt', '.rtf', '.odt', '.xls', '.xlsx', '.ppt', '.pptx']
-    ARCHIVE_EXTENSIONS = ['.zip', '.rar', '.7z', '.tar', '.gz', '.bz2']
-    ALL_EXTENSIONS = VIDEO_EXTENSIONS + AUDIO_EXTENSIONS + IMAGE_EXTENSIONS + DOCUMENT_EXTENSIONS + ARCHIVE_EXTENSIONS
-    
-    # File type categories
-    FILE_TYPE_CATEGORIES = {
-        '1': {'name': 'All Files', 'extensions': ALL_EXTENSIONS},
-        '2': {'name': 'Video Files Only', 'extensions': VIDEO_EXTENSIONS},
-        '3': {'name': 'Audio Files Only', 'extensions': AUDIO_EXTENSIONS},
-        '4': {'name': 'Image Files Only', 'extensions': IMAGE_EXTENSIONS},
-        '5': {'name': 'Document Files Only', 'extensions': DOCUMENT_EXTENSIONS},
-        '6': {'name': 'Archive Files Only', 'extensions': ARCHIVE_EXTENSIONS}
-    }
     
     # Sorting mode constants
     SORT_ALPHABETICAL = 'alphabetical'  # Sort files alphabetically by name
@@ -111,7 +94,7 @@ class MediaFileOrganizer:
         """
         # Create unique logger name using instance ID to avoid conflicts
         logger = logging.getLogger(f"{__name__}.{id(self)}")
-        logger.setLevel(logging.INFO)
+        logger.setLevel(logging.WARNING)
         
         # Add console handler if not already present
         if not logger.handlers:
@@ -213,13 +196,24 @@ class MediaFileOrganizer:
             print(f"📁 Target: {self.files_per_folder} files per folder")
             print("="*60)
             
+            # Track current folder for output formatting
+            current_folder = None
+            
             for file_info in self.discovered_files:
                 new_directory = self.source_path / FOLDER_NAME_TEMPLATE.format(index=self.folder_number, count=self.files_per_folder)
+                
+                # Show folder name once when it changes
+                folder_name = f"Folder {self.folder_number}"
+                if current_folder != folder_name:
+                    if current_folder is not None:  # Add separator between folders
+                        print()
+                    print(f"📁 {folder_name}")
+                    current_folder = folder_name
+                
                 if not new_directory.exists():
                     try:
                         new_directory.mkdir()
                         result.folders_created += 1
-                        print(f"📁 Created folder: {new_directory.name}")
                         self.logger.debug(f"Created folder: {new_directory}")
                     except Exception as e:
                         print(f"❌ Failed to create folder {new_directory.name}: {e}")
@@ -232,26 +226,20 @@ class MediaFileOrganizer:
                 try:
                     shutil.move(str(source_file), str(dest_file))
                     
-                    # Clean, readable logging output
-                    folder_name = f"Folder {self.folder_number}"
+                    # Clean output with FROM/TO indicators
                     file_name = file_info['file']
+                    from_folder = source_file.parent.name
+                    to_folder = new_directory.name
                     
-                    print(f"📁 {folder_name}")
-                    print(f"   └── 📄 {file_name}")
-                    print(f"       {source_file.parent.name} → {new_directory.name}")
-                    print()
+                    print(f"   📄 {file_name}")
+                    print(f"       FROM: {from_folder} → TO: {to_folder}")
                     
-                    self.logger.info(f"Moved {file_name} to {folder_name}")
                     result.files_moved += 1
                 except OSError as e:
-                    print(f"❌ ERROR moving file:")
-                    print(f"   📄 {file_info['file']}")
-                    print(f"   📍 From: {source_file.parent.name}")
-                    print(f"   📍 To: {new_directory.name}")
-                    print(f"   ⚠️  {e}")
-                    print()
+                    print(f"   ❌ ERROR moving {file_info['file']}")
+                    print(f"       FROM: {source_file.parent.name} → TO: {new_directory.name}")
+                    print(f"       ⚠️  {e}")
                     
-                    self.logger.error(f"Failed to move {file_info['file']}: {e}")
                     self.errors.append(f"Failed to move {file_info['file']}: {e}")
                     result.files_failed += 1
 
@@ -276,7 +264,7 @@ class MediaFileOrganizer:
             if result.files_failed > 0:
                 print(f"\n⚠️  {result.files_failed} files failed to move. Check the errors above.")
             
-            self.logger.info(f"Organization complete. Success: {result.success}, Files moved: {result.files_moved}, Files failed: {result.files_failed}")
+            # Logger disabled to avoid duplicate output - using print statements only
             return result
             
         except Exception as e:
