@@ -1,4 +1,4 @@
-# Sorter
+# Sorter v1.2.0
 
 🗂️ Smart file organization tool with dual modes: numbered folders and date-based sorting
 
