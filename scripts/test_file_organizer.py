@@ -66,9 +66,20 @@ class TestFileOrganizer(unittest.TestCase):
             file_name = file_info['file']
             self.assertTrue(file_name.endswith(('.mp4', '.mkv')))
     
+    def test_sort_files_by_date(self):
+        """Test that files are sorted by date correctly"""
+        organizer = FileOrganizer(self.source_dir, 3, FileOrganizer.SORT_BY_DATE)
+        organizer.get_files()
+        organizer.sort_files()
+        
+        # Check that files are sorted by date
+        mod_times = [f['mod_time'] for f in organizer.file_and_folder_list]
+        sorted_times = sorted(mod_times)
+        self.assertEqual(mod_times, sorted_times)
+    
     def test_sort_files_alphabetical(self):
-        """Test that files are sorted alphabetically"""
-        organizer = FileOrganizer(self.source_dir, 3)
+        """Test that files are sorted alphabetically correctly"""
+        organizer = FileOrganizer(self.source_dir, 3, FileOrganizer.SORT_ALPHABETICAL)
         organizer.get_files()
         organizer.sort_files()
         
@@ -77,9 +88,9 @@ class TestFileOrganizer(unittest.TestCase):
         sorted_names = sorted(file_names)
         self.assertEqual(file_names, sorted_names)
     
-    def test_organize_files_basic(self):
-        """Test basic file organization functionality"""
-        organizer = FileOrganizer(self.source_dir, 2)
+    def test_organize_files_by_date(self):
+        """Test file organization with date sorting"""
+        organizer = FileOrganizer(self.source_dir, 2, FileOrganizer.SORT_BY_DATE)
         result = organizer.organize_files()
         
         # Check result
