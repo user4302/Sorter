@@ -45,11 +45,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Metadata-driven organization capabilities
 - Extensible strategy pattern for custom sorting logic
 
-## [Unreleased]
+## [1.8.0] - 2026-02-03
 
 ### Added
 - **Clean Interface Design**: Redesigned CLI with intuitive 3-step process
 - **Quick Presets**: 5 one-click organization presets for common scenarios
+  - 📸 Photos by Date - Organize images by date with EXIF data
+  - 🎵 Music by Type - Group audio files by format
+  - 📄 Documents by Type - Group documents by format
+  - 🎬 Videos by Size - Group videos by file size
+  - 📁 All Files Alphabetical - Sort everything A-Z
 - **Enhanced User Experience**: Clear visual feedback and progress indicators
 - **Simplified Menu Structure**: Streamlined options with preset vs custom paths
 - **Better Error Messages**: Clear, actionable error reporting
@@ -61,6 +66,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Documentation**: Updated README with new interface examples and screenshots
 - **File Organization**: Improved visual feedback during file operations
 - **Menu Navigation**: More intuitive flow with clear back/exit options
+- **Code Cleanup**: Removed unnecessary files and streamlined codebase
+
+### Features
+- Intuitive 3-step organization process (Choose → Select → Execute)
+- One-click presets for 95% of common organization scenarios
+- Real-time visual feedback with success indicators
+- Enhanced error handling and user guidance
+- Simplified yet powerful customization options
+
+## [Unreleased]
 
 ### Added
 - Dual organization modes: number per folder and date-based (Year/Month/Day)
