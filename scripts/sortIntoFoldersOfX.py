@@ -1,6 +1,5 @@
 import os.path
 from os import path
-from pyparsing import Or
 # import tkinter as tk
 # import gui
 
@@ -12,7 +11,7 @@ directoryExists = False
 
 # get and validate the user input for the source directory
 while isAnInvalidDirectory:
-    sourceOfFiles = str(input("Input the source folder path (D:\path\\to\\folder): "))
+    sourceOfFiles = str(input("Input the source folder path (D:\\path\\to\\folder): "))
     if (not os.path.exists(sourceOfFiles)):
         print('Invalid path, Please enter a valid path')
         isAnInvalidDirectory = True
