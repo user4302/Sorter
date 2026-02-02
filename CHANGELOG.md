@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Comprehensive test coverage for date organization functionality
 - Organization type selection in main menu
 
+### Changed
+- Project renamed from "Sort Into Folders Of X" to "Sorter"
+- Updated all documentation and references to reflect new name
+- Simplified CLI command structure and project branding
+
 ### Features
 - Recursive directory scanning
 - Automatic folder creation with naming convention
@@ -21,7 +26,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Progress reporting and error handling
 - Cross-platform compatibility with pathlib
 - Command-line interface for file organization
-- GUI interface using Tkinter
 - Support for multiple file formats (.mp4, .mkv, .avi, .mp3, .wav, .jpg, .png, .pdf, etc.)
 - Alphabetical and date-based file sorting
 - Customizable files per folder

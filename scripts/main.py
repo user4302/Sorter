@@ -129,8 +129,8 @@ def collect_user_preferences():
 def run_organization():
     """Execute a single file organization operation."""
     try:
-        print("=== Media File Organizer ===")
-        print("Organize your media files into numbered folders with custom sorting and filtering.")
+        print("=== Sorter ===")
+        print("Smart file organization tool with dual modes: numbered folders and date-based sorting.")
         print()
         
         source_path, files_per_folder, file_type_category, sort_mode, organization_type = collect_user_preferences()
@@ -194,7 +194,7 @@ def main():
             choice = input("Would you like to organize another folder? (y/n): ").strip().lower()
             
             if choice in ['n', 'no', 'exit', 'quit']:
-                print("\nThank you for using Media File Organizer!")
+                print("\nThank you for using Sorter!")
                 break
             elif choice in ['y', 'yes', '']:
                 continue  # Loop back to main menu
@@ -203,7 +203,7 @@ def main():
                 break
                 
         except KeyboardInterrupt:
-            print("\n\nExiting Media File Organizer...")
+            print("\n\nExiting Sorter...")
             break
         except Exception as e:
             print(f"\nUnexpected error in main loop: {e}")

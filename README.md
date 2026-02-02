@@ -1,6 +1,6 @@
-# Sort Into Folders Of X
+# Sorter
 
-🗂️ Automatically organize media files into numbered folders with specified capacity
+🗂️ Smart file organization tool with dual modes: numbered folders and date-based sorting
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Python](https://img.shields.io/badge/python-3.6%2B-blue.svg)
@@ -42,10 +42,10 @@
 
 ```bash
 # Clone the repository
-git clone https://gitlab.com/user4302_Projects/coding/python/sort-into-folders-of-x.git
+git clone https://gitlab.com/user4302_Projects/coding/python/sorter.git
 
 # Navigate to the project directory
-cd sort-into-folders-of-x
+cd sorter
 
 # Navigate to scripts folder
 cd scripts
@@ -106,22 +106,21 @@ uv run main.py
 
 ### Advanced Usage
 
-The project includes two FileOrganizer implementations:
+The project includes the FileOrganizer implementation:
 
-1. **sortIntoFoldersOfX.py** - Main application with CLI interface and date sorting
-2. **file_organizer.py** - Advanced modular version for integration into larger applications
+1. **main.py** - Main CLI application with dual organization modes
+2. **media_file_organizer.py** - Core FileOrganizer class for integration into larger applications
 
 ## Project Structure 📂
 
 ```
-sort-into-folders-of-x/
+sorter/
 ├── scripts/
-│   ├── sortIntoFoldersOfX.py    # Main CLI application
-│   ├── file_organizer.py        # Advanced modular FileOrganizer class
-│   ├── test_file_organizer.py   # Comprehensive test suite
-│   └── gui.py                   # GUI interface (in development)
+│   ├── main.py                  # Main CLI application
+│   ├── media_file_organizer.py  # Core FileOrganizer class
+│   └── test_media_file_organizer.py  # Comprehensive test suite
 ├── .gitignore                   # Git ignore patterns
-├── VERSION                      # Current version (1.2.0)
+├── VERSION                      # Current version (1.6.0)
 ├── README.md                    # This documentation
 ├── CONTRIBUTING.md              # Contribution guidelines
 ├── CHANGELOG.md                 # Version history
@@ -131,11 +130,15 @@ sort-into-folders-of-x/
 
 ## Configuration 🔧
 
-The application uses constants for configuration (in `sortIntoFoldersOfX.py`):
+The application uses constants for configuration (in `media_file_organizer.py`):
 
 ```python
 # Supported file extensions
-SUPPORTED_EXTENSIONS = ['.mp4', '.mkv']
+VIDEO_EXTENSIONS = ['.mp4', '.mkv', '.avi', '.mov', '.wmv', '.flv', '.webm']
+AUDIO_EXTENSIONS = ['.mp3', '.wav', '.flac', '.aac', '.ogg', '.wma', '.m4a']
+IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.tiff', '.webp', '.svg']
+DOCUMENT_EXTENSIONS = ['.pdf', '.doc', '.docx', '.txt', '.rtf', '.odt', '.xls', '.xlsx', '.ppt', '.pptx']
+ARCHIVE_EXTENSIONS = ['.zip', '.rar', '.7z', '.tar', '.gz', '.bz2']
 
 # Folder naming template
 FOLDER_NAME_TEMPLATE = "{index} ({count} Files)"
@@ -145,8 +148,8 @@ MAX_FILES_PER_FOLDER_WARNING = 1000
 ```
 
 To customize:
-1. Edit the constants in the script
-2. Or use the advanced `file_organizer.py` with custom parameters
+1. Edit the constants in `media_file_organizer.py`
+2. Or create custom instances with different parameters
 
 ## Development / Running Locally 🏗️
 
@@ -155,16 +158,16 @@ To customize:
 cd scripts
 
 # Run CLI version
-python sortIntoFoldersOfX.py
+python main.py
 
-# Run with uv (recommended)
-uv run sortIntoFoldersOfX.py
+# Or with uv (recommended)
+uv run main.py
 
 # Run tests
-python test_file_organizer.py
+python test_media_file_organizer.py
 
 # Or with uv
-uv run test_file_organizer.py
+uv run test_media_file_organizer.py
 ```
 
 ## Testing 🧪
@@ -172,14 +175,14 @@ uv run test_file_organizer.py
 ```bash
 # Run all tests
 cd scripts
-python test_file_organizer.py
+python test_media_file_organizer.py
 
 # Or using uv
-uv run test_file_organizer.py
+uv run test_media_file_organizer.py
 
 # Tests cover:
 # - File collection and sorting
-# - Both sorting modes (alphabetical and date)
+# - Both organization modes (numbered and date)
 # - Error handling scenarios
 # - Edge cases and validation
 ```
@@ -198,21 +201,21 @@ For distribution:
 ### Simple Deployment
 1. Copy the `scripts` folder to the target machine
 2. Ensure Python 3.6+ is installed
-3. Run `python sortIntoFoldersOfX.py`
+3. Run `python main.py`
 
 ### Advanced Integration
-Use the `file_organizer.py` module for integration into larger applications:
+Use the `media_file_organizer.py` module for integration into larger applications:
 
 ```python
-from file_organizer import FileOrganizer
+from media_file_organizer import MediaFileOrganizer
 
-organizer = FileOrganizer(
+organizer = MediaFileOrganizer(
     source_path=Path("/path/to/media"),
     files_per_folder=10,
     extensions=['.mp4', '.mkv', '.avi']
 )
 
-result = organizer.organize_files()
+result = organizer.organize_files_into_folders()
 print(f"Moved {result.files_moved} files")
 ```
 
@@ -220,7 +223,7 @@ print(f"Moved {result.files_moved} files")
 
 We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
 
-For any questions, bug reports, feature requests, or security concerns, please open an issue on GitLab: https://gitlab.com/user4302_Projects/coding/python/sort-into-folders-of-x/-/issues
+For any questions, bug reports, feature requests, or security concerns, please open an issue on GitLab: https://gitlab.com/user4302_Projects/coding/python/sorter/-/issues
 
 No email or direct messaging support is available.
 
@@ -232,7 +235,7 @@ This project is licensed under the MIT License - see [LICENSE](LICENSE) for deta
 
 ## Support & Contact 👋
 
-For any questions, bug reports, feature requests, or security concerns, please open an issue on GitLab: https://gitlab.com/user4302_Projects/coding/python/sort-into-folders-of-x/-/issues
+For any questions, bug reports, feature requests, or security concerns, please open an issue on GitLab: https://gitlab.com/user4302_Projects/coding/python/sorter/-/issues
 
 No email or direct messaging support is available.
 
