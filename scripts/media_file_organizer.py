@@ -208,14 +208,21 @@ class MediaFileOrganizer:
                 return result
             
             result = OrganizationResult()
+            
+            print(f"\n🚀 Starting organization of {len(self.discovered_files)} files...")
+            print(f"📁 Target: {self.files_per_folder} files per folder")
+            print("="*60)
+            
             for file_info in self.discovered_files:
                 new_directory = self.source_path / FOLDER_NAME_TEMPLATE.format(index=self.folder_number, count=self.files_per_folder)
                 if not new_directory.exists():
                     try:
                         new_directory.mkdir()
                         result.folders_created += 1
+                        print(f"📁 Created folder: {new_directory.name}")
                         self.logger.debug(f"Created folder: {new_directory}")
                     except Exception as e:
+                        print(f"❌ Failed to create folder {new_directory.name}: {e}")
                         self.logger.error(f"Failed to create folder {new_directory}: {e}")
                         continue
 
@@ -224,13 +231,28 @@ class MediaFileOrganizer:
 
                 try:
                     shutil.move(str(source_file), str(dest_file))
-                    print(f"MOVING:\t\t{source_file}\t=>\t{dest_file}")
-                    self.logger.info(f"Moved: {source_file} -> {dest_file}")
+                    
+                    # Clean, readable logging output
+                    folder_name = f"Folder {self.folder_number}"
+                    file_name = file_info['file']
+                    
+                    print(f"📁 {folder_name}")
+                    print(f"   └── 📄 {file_name}")
+                    print(f"       {source_file.parent.name} → {new_directory.name}")
+                    print()
+                    
+                    self.logger.info(f"Moved {file_name} to {folder_name}")
                     result.files_moved += 1
                 except OSError as e:
-                    print(f"ERROR: Failed to move {source_file} to {dest_file}: {e}")
-                    self.logger.error(f"Failed to move {source_file} to {dest_file}: {e}")
-                    self.errors.append(f"Failed to move {source_file} to {dest_file}: {e}")
+                    print(f"❌ ERROR moving file:")
+                    print(f"   📄 {file_info['file']}")
+                    print(f"   📍 From: {source_file.parent.name}")
+                    print(f"   📍 To: {new_directory.name}")
+                    print(f"   ⚠️  {e}")
+                    print()
+                    
+                    self.logger.error(f"Failed to move {file_info['file']}: {e}")
+                    self.errors.append(f"Failed to move {file_info['file']}: {e}")
                     result.files_failed += 1
 
                 self.file_counter += 1
@@ -240,6 +262,20 @@ class MediaFileOrganizer:
 
             result.success = len(self.errors) == 0
             result.errors.extend(self.errors)  # Copy errors to result
+            
+            # Print summary table
+            print("\n" + "="*60)
+            print("📊 ORGANIZATION SUMMARY")
+            print("="*60)
+            print(f"✅ Files moved successfully: {result.files_moved}")
+            print(f"❌ Files failed to move:    {result.files_failed}")
+            print(f"📁 Folders created:        {result.folders_created}")
+            print(f"🎯 Success rate:           {result.files_moved/(result.files_moved + result.files_failed)*100:.1f}%" if (result.files_moved + result.files_failed) > 0 else "🎯 Success rate:           100.0%")
+            print("="*60)
+            
+            if result.files_failed > 0:
+                print(f"\n⚠️  {result.files_failed} files failed to move. Check the errors above.")
+            
             self.logger.info(f"Organization complete. Success: {result.success}, Files moved: {result.files_moved}, Files failed: {result.files_failed}")
             return result
             
