@@ -1,84 +1,55 @@
-# Contributing to Sort Into Folders Of X
+# Contributing to Sorter
 
-Thank you for your interest in contributing! This document provides guidelines for contributing to this project.
+Thank you for your interest in contributing to Sorter! This document provides guidelines for contributors.
 
 ## Getting Started
 
 1. Fork the repository
-2. Clone your fork locally
-3. Create a new branch for your feature or bugfix
-4. Make your changes
-5. Add tests for new functionality
-6. Ensure all tests pass
-7. Submit a merge request
+2. Create a feature branch: `git checkout -b feature/amazing-feature`
+3. Make your changes
+4. Run tests to ensure everything works
+5. Commit your changes: `git commit -m 'Add amazing feature'`
+6. Push to the branch: `git push origin feature/amazing-feature`
+7. Open a merge request
 
-## Development Guidelines
+## Development Setup
 
-### Code Style
+```bash
+# Clone your fork
+git clone https://gitlab.com/user4302_Projects/coding/python/sort-into-folders-of-x.git
+cd sort-into-folders-of-x/scripts
 
-- Follow PEP 8 Python style guidelines
+# Install dependencies (uses uv)
+uv --version
+
+# Run tests to verify setup
+uv run python run_tests.py
+```
+
+## Code Style
+
+- Follow PEP 8 for Python code formatting
 - Use meaningful variable and function names
-- Add comprehensive docstrings to all classes and methods
-- Include type hints where appropriate
-- Keep functions focused and single-purpose
+- Add docstrings to public functions and classes
+- Keep functions focused and small
+- Write tests for new functionality
 
-### Testing
+## Testing
 
-- All new features must include tests
-- Run the test suite before submitting: `python test_file_organizer.py`
-- Ensure 100% test coverage for new code
+- All tests must pass: `uv run python run_tests.py`
+- Add tests for new features
+- Ensure test coverage remains high
 - Test both success and error scenarios
-
-### Documentation
-
-- Update README.md for user-facing changes
-- Add inline comments for complex logic
-- Update CHANGELOG.md for significant changes
-- Keep documentation current and accurate
 
 ## Submitting Changes
 
-### Commit Messages
+- Ensure your code follows the existing style
+- Update documentation if needed
+- Include tests for new functionality
+- Keep commits focused and descriptive
 
-Use clear, descriptive commit messages:
-- Use present tense ("Add feature" not "Added feature")
-- Be specific about what changed
-- Reference issue numbers when applicable
+## Discussion
 
-### Merge Requests
-
-1. Update your branch with latest main
-2. Ensure all tests pass
-3. Update documentation as needed
-4. Submit merge request with clear description
-5. Link to any related issues
-
-## Project Structure
-
-- `scripts/sortIntoFoldersOfX.py` - Main CLI application
-- `scripts/file_organizer.py` - Advanced modular version
-- `scripts/test_file_organizer.py` - Test suite
-- `scripts/gui.py` - GUI interface (in development)
-
-## Reporting Issues
-
-For bug reports or feature requests, please open an issue on GitLab: https://gitlab.com/user4302_Projects/coding/python/sort-into-folders-of-x/-/issues
-
-Include:
-- Python version
-- Operating system
-- Detailed description of the issue
-- Steps to reproduce
-- Expected vs actual behavior
-
-## Security
-
-For security concerns, please open an issue on GitLab: https://gitlab.com/user4302_Projects/coding/python/sort-into-folders-of-x/-/issues
-
-We will address security issues promptly.
-
-## Questions
-
-For any questions about contributing, please open an issue on GitLab: https://gitlab.com/user4302_Projects/coding/python/sort-into-folders-of-x/-/issues
+For any questions, bug reports, feature requests, or security concerns, please open an issue on GitLab: https://gitlab.com/user4302_Projects/coding/python/sort-into-folders-of-x/-/issues
 
 No email or direct messaging support is available.

@@ -4,31 +4,27 @@
 
 | Version | Supported          |
 |---------|--------------------|
-| 1.2.x   | :white_check_mark: |
-| 1.1.x   | :white_check_mark: |
-| 1.0.x   | :x:                |
+| 1.6.x   | :white_check_mark: |
+| < 1.6   | :x:                |
 
 ## Reporting a Vulnerability
 
 For security concerns, please open an issue on GitLab: https://gitlab.com/user4302_Projects/coding/python/sort-into-folders-of-x/-/issues
 
 Please include:
-- Detailed description of the vulnerability
-- Steps to reproduce the issue
-- Potential impact assessment
-- Any suggested fixes (if available)
+- Description of the vulnerability
+- Steps to reproduce
+- Potential impact
+- Any suggested fixes
 
-We will acknowledge receipt within 48 hours and provide a response within 7 days.
+We will respond within 48 hours and provide a timeline for addressing the issue.
 
 ## Security Best Practices
 
-This application follows these security practices:
-
-### File System Access
-- Only accesses user-specified directories
-- Validates all input paths before processing
-- Uses safe file operations with proper error handling
-- No automatic execution of files
+- The application only accesses files in user-specified directories
+- No network connections are made
+- No sensitive data is collected or transmitted
+- File operations use standard Python libraries with proper error handling
 
 ### Input Validation
 - Validates all user inputs for paths and numeric values

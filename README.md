@@ -1,482 +1,271 @@
-# Sort Into Folders Of X
+# Sorter
 
-
-
-🗂️ Automatically organize media files into numbered folders with specified capacity
-
-
+🗂️ Smart file organization tool with dual modes: numbered folders and date-based sorting
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-
 ![Python](https://img.shields.io/badge/python-3.6%2B-blue.svg)
-
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)
-
 ![Version](https://img.shields.io/badge/version-1.6.0-green.svg)
-
-
 
 ## Features ✨
 
-
-
 - **Dual Organization Modes**: Choose between numbered folders or date-based organization (Year/Month/Day)
-
-- **Automatic File Organization**: Scans directories and distributes files into numbered folders
-
-- **Dual Sorting Modes**: Choose between alphabetical sorting or date-based sorting (oldest to newest)
-
-- **Customizable Capacity**: Specify exactly how many files per folder (for numbered mode)
-
-- **Date-Based Structure**: Organize files into Year/Month/Day hierarchy based on modification dates
-
-- **Media File Support**: Supports video, audio, image, document, and archive files (easily configurable)
-
+- **Multiple File Type Support**: Supports video, audio, image, document, and archive files
+- **Flexible Sorting Options**: Alphabetical and date-based sorting with more strategies planned
+- **Modular Architecture**: Clean, extensible codebase with strategy pattern for sorting
+- **Comprehensive Testing**: 27 automated tests ensuring reliability
 - **Cross-Platform Compatibility**: Works on Windows, Linux, and macOS using pathlib
-
-- **Comprehensive Error Handling**: Gracefully handles file operation failures with detailed logging
-
 - **Real-time Progress**: Shows file movement progress during operation
-
 - **Interactive CLI**: User-friendly command-line interface with input validation
-
-- **Class-Based Architecture**: Clean, maintainable code structure with proper separation of concerns
-
-- **Full Test Coverage**: Comprehensive unit tests ensuring reliability
-
 - **Menu Loop**: Returns to main menu after each operation for continuous use
-
-
 
 ## Tech Stack / Built With 🛠️
 
-
-
 - **Python 3.6+** - Core programming language
-
 - **pathlib** - Cross-platform path handling
-
 - **logging** - Comprehensive operation logging
-
 - **shutil** - File system operations
-
 - **datetime** - Date-based sorting functionality
-
 - **unittest** - Testing framework
-
-
 
 ## Prerequisites
 
-
-
 - Python 3.6 or higher
-
 - No additional dependencies required (uses Python standard library only)
-
 - For development: uv (recommended) or pip for package management
-
-
 
 ## Installation 📥
 
-
-
 ```bash
-
 # Clone the repository
-
 git clone https://gitlab.com/user4302_Projects/coding/python/sort-into-folders-of-x.git
 
-
-
 # Navigate to the project directory
-
 cd sort-into-folders-of-x
 
-
-
 # Navigate to scripts folder
-
 cd scripts
-
 ```
-
-
 
 ## Usage / Quick Start ⚡
 
-
-
 ### Command Line Interface
 
-
-
 ```bash
-
 # Run the main script
-
-python main.py
-
-
-
-# Or using uv (recommended)
-
-uv run main.py
-
-
+uv run python main.py
 
 # Follow the prompts:
-
 # 1. Enter source folder path (e.g., D:\Videos\Movies)
-
 # 2. Choose organization type:
-
 #    - 1: Number per folder (e.g., "Folder 1 (10 Files)")
-
 #    - 2: By date (Year/Month/Day structure)
-
 # 3. If number-based: Enter number of files per folder (e.g., 10)
-
 # 4. Choose file type category (1-6)
-
 # 5. If number-based: Choose sorting mode (alphabetical or by date)
-
 ```
-
-
 
 ### Example Workflows
 
-
-
 #### Numbered Folder Organization
-
 1. **Input Source Directory**: `D:\Media\UnsortedVideos`
-
 2. **Organization Type**: `1` (Number per folder)
-
 3. **Files Per Folder**: `5`
-
 4. **File Type**: `2` (Video Files Only)
-
 5. **Sorting Mode**: `2` (By date)
-
 6. **Result**: Creates folders like:
-
    - `1 (5 Files)` - Contains the 5 oldest files
-
    - `2 (5 Files)` - Contains the next 5 oldest files
-
    - `3 (5 Files)` - Contains the next 5 oldest files
-
    - ...and distributes video files chronologically
 
-
-
 #### Date-Based Organization
-
 1. **Input Source Directory**: `D:\Media\UnsortedVideos`
-
 2. **Organization Type**: `2` (By date)
-
 3. **File Type**: `2` (Video Files Only)
-
 4. **Result**: Creates folder structure like:
-
    ```
-
    2024/
-
    ├── 01-January/
-
    │   ├── 15/
-
    │   │   ├── video1.mp4
-
    │   │   └── video2.mkv
-
    │   └── 16/
-
    │       └── video3.mp4
-
    └── 02-February/
-
        └── 01/
-
            └── video4.mkv
-
    ```
-
-
 
 ### Advanced Usage
 
+Use the sorter package for integration into larger applications:
 
+```python
+from sorter.core.organizer import MediaFileOrganizer
+from sorter.utils.constants import SORT_ALPHABETICAL
 
-The project includes two FileOrganizer implementations:
+organizer = MediaFileOrganizer(
+    source_path=Path("/path/to/media"),
+    files_per_folder=10,
+    sort_mode=SORT_ALPHABETICAL,
+    file_type_category='2'  # Video files only
+)
 
-
-
-1. **sortIntoFoldersOfX.py** - Main application with CLI interface and date sorting
-
-2. **file_organizer.py** - Advanced modular version for integration into larger applications
-
-
+result = organizer.organize_files_into_folders()
+print(f"Moved {result.files_moved} files")
+```
 
 ## Project Structure 📂
 
-
-
 ```
-
 sort-into-folders-of-x/
-
 ├── scripts/
-
-│   ├── sortIntoFoldersOfX.py    # Main CLI application
-
-│   ├── file_organizer.py        # Advanced modular FileOrganizer class
-
-│   ├── test_file_organizer.py   # Comprehensive test suite
-
-│   └── gui.py                   # GUI interface (in development)
-
-├── .gitignore                   # Git ignore patterns
-
-├── VERSION                      # Current version (1.2.0)
-
-├── README.md                    # This documentation
-
-├── CONTRIBUTING.md              # Contribution guidelines
-
-├── CHANGELOG.md                 # Version history
-
-├── SECURITY.md                  # Security policy
-
-└── LICENSE                      # MIT License
-
+│   ├── sorter/
+│   │   ├── __init__.py
+│   │   ├── core/
+│   │   │   ├── __init__.py
+│   │   │   ├── organizer.py          # Main MediaFileOrganizer class
+│   │   │   └── models.py            # OrganizationResult class
+│   │   ├── strategies/              # Sorting strategies (extensible)
+│   │   │   └── __init__.py
+│   │   ├── utils/
+│   │   │   ├── __init__.py
+│   │   │   └── constants.py         # All configuration constants
+│   │   └── cli/                     # CLI interface components
+│   │       └── __init__.py
+│   ├── tests/
+│   │   ├── __init__.py
+│   │   ├── test_organizer.py       # Core functionality tests
+│   │   ├── test_constants.py       # Configuration tests
+│   │   └── test_models.py          # Data model tests
+│   ├── main.py                      # Main CLI application
+│   └── run_tests.py                 # Test runner script
+├── .gitignore                       # Git ignore patterns
+├── VERSION                          # Current version (1.6.0)
+├── README.md                        # This documentation
+├── CONTRIBUTING.md                  # Contribution guidelines
+├── CHANGELOG.md                     # Version history
+├── SECURITY.md                      # Security policy
+└── LICENSE                          # MIT License
 ```
-
-
 
 ## Configuration 🔧
 
-
-
-The application uses constants for configuration (in `sortIntoFoldersOfX.py`):
-
-
+The application uses constants defined in `scripts/sorter/utils/constants.py`:
 
 ```python
-
 # Supported file extensions
+VIDEO_EXTENSIONS = ['.mp4', '.mkv', '.avi', '.mov', '.wmv', '.flv', '.webm']
+AUDIO_EXTENSIONS = ['.mp3', '.wav', '.flac', '.aac', '.ogg', '.wma', '.m4a']
+IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.tiff', '.webp', '.svg']
+DOCUMENT_EXTENSIONS = ['.pdf', '.doc', '.docx', '.txt', '.rtf', '.odt', '.xls', '.xlsx', '.ppt', '.pptx']
+ARCHIVE_EXTENSIONS = ['.zip', '.rar', '.7z', '.tar', '.gz', '.bz2']
 
-SUPPORTED_EXTENSIONS = ['.mp4', '.mkv']
+# File type categories
+FILE_TYPE_CATEGORIES = {
+    '1': {'name': 'All Files', 'extensions': ALL_EXTENSIONS},
+    '2': {'name': 'Video Files Only', 'extensions': VIDEO_EXTENSIONS},
+    '3': {'name': 'Audio Files Only', 'extensions': AUDIO_EXTENSIONS},
+    '4': {'name': 'Image Files Only', 'extensions': IMAGE_EXTENSIONS},
+    '5': {'name': 'Document Files Only', 'extensions': DOCUMENT_EXTENSIONS},
+    '6': {'name': 'Archive Files Only', 'extensions': ARCHIVE_EXTENSIONS}
+}
 
-
-
-# Folder naming template
-
-FOLDER_NAME_TEMPLATE = "{index} ({count} Files)"
-
-
-
-# Warning threshold for large folder capacity
-
-MAX_FILES_PER_FOLDER_WARNING = 1000
-
+# Sorting modes
+SORT_ALPHABETICAL = 'alphabetical'
+SORT_BY_DATE = 'date'
 ```
-
-
-
-To customize:
-
-1. Edit the constants in the script
-
-2. Or use the advanced `file_organizer.py` with custom parameters
-
-
 
 ## Development / Running Locally 🏗️
 
-
-
 ```bash
-
 # Ensure you're in the scripts directory
-
 cd scripts
 
-
-
 # Run CLI version
-
-python sortIntoFoldersOfX.py
-
-
-
-# Run with uv (recommended)
-
-uv run sortIntoFoldersOfX.py
-
-
+uv run python main.py
 
 # Run tests
+uv run python run_tests.py
 
-python test_file_organizer.py
-
-
-
-# Or with uv
-
-uv run test_file_organizer.py
-
+# Run specific test module
+uv run python run_tests.py test_organizer
+uv run python run_tests.py test_constants
+uv run python run_tests.py test_models
 ```
-
-
 
 ## Testing 🧪
 
-
-
 ```bash
-
 # Run all tests
-
 cd scripts
+uv run python run_tests.py
 
-python test_file_organizer.py
-
-
-
-# Or using uv
-
-uv run test_file_organizer.py
-
-
+# Run specific test
+uv run python run_tests.py test_organizer
 
 # Tests cover:
-
 # - File collection and sorting
-
-# - Both sorting modes (alphabetical and date)
-
+# - Both organization modes (numbered and date)
 # - Error handling scenarios
-
 # - Edge cases and validation
-
+# - Configuration constants
+# - Data models
 ```
-
-
 
 ## Building for Production 🏭
 
-
-
 No build process required - the application runs directly from Python source files.
 
-
-
 For distribution:
-
 1. Package the `scripts` folder
-
 2. Include Python 3.6+ runtime requirement
-
 3. Ensure target system has Python installed
-
-
 
 ## Deployment 🚀
 
-
-
 ### Simple Deployment
-
 1. Copy the `scripts` folder to the target machine
-
 2. Ensure Python 3.6+ is installed
-
-3. Run `python sortIntoFoldersOfX.py`
-
-
+3. Run `uv run python main.py`
 
 ### Advanced Integration
-
-Use the `file_organizer.py` module for integration into larger applications:
-
-
+Use the `sorter` package for integration into larger applications:
 
 ```python
+from sorter.core.organizer import MediaFileOrganizer
+from sorter.utils.constants import SORT_BY_DATE
 
-from file_organizer import FileOrganizer
-
-
-
-organizer = FileOrganizer(
-
+organizer = MediaFileOrganizer(
     source_path=Path("/path/to/media"),
-
     files_per_folder=10,
-
-    extensions=['.mp4', '.mkv', '.avi']
-
+    sort_mode=SORT_BY_DATE,
+    file_type_category='2'
 )
 
-
-
-result = organizer.organize_files()
-
+result = organizer.organize_files_by_date()
 print(f"Moved {result.files_moved} files")
-
 ```
-
-
 
 ## Contributing 🤝
 
-
-
 We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
 
-
-
 For any questions, bug reports, feature requests, or security concerns, please open an issue on GitLab: https://gitlab.com/user4302_Projects/coding/python/sort-into-folders-of-x/-/issues
-
-
-
-No email or direct messaging support is available.
-
-
 
 ## License 📄
 
-
-
 This project is licensed under the MIT License - see [LICENSE](LICENSE) for details.
-
-
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 
-
-
 ## Support & Contact 👋
-
-
 
 For any questions, bug reports, feature requests, or security concerns, please open an issue on GitLab: https://gitlab.com/user4302_Projects/coding/python/sort-into-folders-of-x/-/issues
 
-
-
 No email or direct messaging support is available.
-
-
 
 ## Acknowledgments 🙏
 
-
-
 Built with Python standard libraries to provide a lightweight, cross-platform file organization solution.
-
