@@ -48,6 +48,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Clean Interface Design**: Redesigned CLI with intuitive 3-step process
+- **Quick Presets**: 5 one-click organization presets for common scenarios
+- **Enhanced User Experience**: Clear visual feedback and progress indicators
+- **Simplified Menu Structure**: Streamlined options with preset vs custom paths
+- **Better Error Messages**: Clear, actionable error reporting
+- **Visual Success Indicators**: ✅/❌ status indicators throughout the interface
+
+### Changed
+- **Main CLI Flow**: Replaced complex multi-step menu with clean preset-based interface
+- **User Interface**: Simplified from 15+ options to 6 clear choices
+- **Documentation**: Updated README with new interface examples and screenshots
+- **File Organization**: Improved visual feedback during file operations
+- **Menu Navigation**: More intuitive flow with clear back/exit options
+
+### Added
 - Dual organization modes: number per folder and date-based (Year/Month/Day)
 - Menu loop for continuous operations without restarting
 - Date-based folder structure creation

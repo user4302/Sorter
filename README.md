@@ -71,6 +71,86 @@ cd scripts
 
 ## Usage / Quick Start ⚡
 
+### **Simple 3-Step Process:**
+
+1. **Run the application**
+2. **Choose your organization method**
+3. **Select your source folder**
+
+### **Quick Start Commands:**
+
+```bash
+# Clone the repository
+git clone https://gitlab.com/user4302_Projects/coding/python/sort-into-folders-of-x.git
+cd sort-into-folders-of-x/scripts
+
+# Run the Sorter application
+uv run python main.py
+```
+
+### **Example Usage:**
+
+#### **🚀 Quick Presets (Recommended):**
+```bash
+🗂️  SORTER - SMART FILE ORGANIZER
+============================================================
+
+🚀 QUICK PRESETS (Recommended for most users):
+1. 📸 Photos by Date      - Organize images by date with EXIF data
+2. 🎵 Music by Type       - Group audio files by format
+3. 📄 Documents by Type   - Group documents by format
+4. 🎬 Videos by Size       - Group videos by file size
+5. 📁 All Files Alphabetical - Sort everything A-Z
+
+🔧 CUSTOM ORGANIZATION:
+6. Create custom organization plan
+```
+
+#### **📁 Choose Your Source:**
+```bash
+📁 Enter the folder path you want to organize:
+Path: D:\Profile\Downloads\test
+✅ Selected: D:\Profile\Downloads\test
+```
+
+#### **🎯 Watch It Work:**
+```bash
+🚀 EXECUTING ORGANIZATION
+==================================================
+📁 Making folders of 3 all files
+🔄 Sorted alphabetically
+📁 Source: D:\Profile\Downloads\test
+📊 Metadata: Enabled
+
+📊 RESULTS
+==================================================
+✅ SUCCESS!
+📁 Files moved: 35
+📂 Folders created: 12
+📈 Success rate: 100.0%
+```
+
+### **Advanced Usage Examples:**
+
+#### **Custom Organization:**
+```bash
+# Run with custom settings
+uv run python main.py
+# Choose option 6 for custom organization
+# Follow step-by-step prompts for:
+# - Organization method (numbered folders or by date)
+# - File type filtering
+# - Sorting strategy
+# - Metadata extraction
+```
+
+#### **Command Line Interface:**
+The Sorter provides an intuitive menu-driven interface with:
+- **Quick presets** for common organization scenarios
+- **Custom organization** with full control over all options
+- **Real-time progress** with detailed file movement information
+- **Metadata extraction** for enhanced file information
+
 ### Command Line Interface
 
 ```bash
