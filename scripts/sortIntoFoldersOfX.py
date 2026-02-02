@@ -7,7 +7,23 @@ from pathlib import Path
 from datetime import datetime
 
 # Configuration constants for file organization
-SUPPORTED_EXTENSIONS = ['.mp4', '.mkv']  # Video file extensions to process
+VIDEO_EXTENSIONS = ['.mp4', '.mkv', '.avi', '.mov', '.wmv', '.flv', '.webm']
+AUDIO_EXTENSIONS = ['.mp3', '.wav', '.flac', '.aac', '.ogg', '.wma', '.m4a']
+IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.tiff', '.webp', '.svg']
+DOCUMENT_EXTENSIONS = ['.pdf', '.doc', '.docx', '.txt', '.rtf', '.odt', '.xls', '.xlsx', '.ppt', '.pptx']
+ARCHIVE_EXTENSIONS = ['.zip', '.rar', '.7z', '.tar', '.gz', '.bz2']
+ALL_EXTENSIONS = VIDEO_EXTENSIONS + AUDIO_EXTENSIONS + IMAGE_EXTENSIONS + DOCUMENT_EXTENSIONS + ARCHIVE_EXTENSIONS
+
+# File type categories
+FILE_CATEGORIES = {
+    '1': {'name': 'All Files', 'extensions': ALL_EXTENSIONS},
+    '2': {'name': 'Video Files Only', 'extensions': VIDEO_EXTENSIONS},
+    '3': {'name': 'Audio Files Only', 'extensions': AUDIO_EXTENSIONS},
+    '4': {'name': 'Image Files Only', 'extensions': IMAGE_EXTENSIONS},
+    '5': {'name': 'Document Files Only', 'extensions': DOCUMENT_EXTENSIONS},
+    '6': {'name': 'Archive Files Only', 'extensions': ARCHIVE_EXTENSIONS}
+}
+
 FOLDER_NAME_TEMPLATE = "{index} ({count} Files)"  # Template for folder names
 MAX_FILES_PER_FOLDER_WARNING = 1000  # Threshold for warning about large folder capacity
 
@@ -19,7 +35,13 @@ class FileOrganizer:
     and date-based sorting modes.
     
     Attributes:
-        SUPPORTED_EXTENSIONS: List of supported file extensions
+        VIDEO_EXTENSIONS: List of video file extensions
+        AUDIO_EXTENSIONS: List of audio file extensions
+        IMAGE_EXTENSIONS: List of image file extensions
+        DOCUMENT_EXTENSIONS: List of document file extensions
+        ARCHIVE_EXTENSIONS: List of archive file extensions
+        ALL_EXTENSIONS: List of all supported file extensions
+        FILE_CATEGORIES: Dictionary of file categories with extensions
         FOLDER_NAME_TEMPLATE: Template string for naming output folders
         MAX_FILES_PER_FOLDER_WARNING: Warning threshold for folder capacity
         SORT_ALPHABETICAL: Constant for alphabetical sorting mode
@@ -27,25 +49,41 @@ class FileOrganizer:
     """
     
     # Configuration constants
-    SUPPORTED_EXTENSIONS = ['.mp4', '.mkv']  # Video file extensions to process
-    FOLDER_NAME_TEMPLATE = "{index} ({count} Files)"  # Template for folder names
-    MAX_FILES_PER_FOLDER_WARNING = 1000  # Threshold for warning about large folder capacity
+    VIDEO_EXTENSIONS = ['.mp4', '.mkv', '.avi', '.mov', '.wmv', '.flv', '.webm']
+    AUDIO_EXTENSIONS = ['.mp3', '.wav', '.flac', '.aac', '.ogg', '.wma', '.m4a']
+    IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.tiff', '.webp', '.svg']
+    DOCUMENT_EXTENSIONS = ['.pdf', '.doc', '.docx', '.txt', '.rtf', '.odt', '.xls', '.xlsx', '.ppt', '.pptx']
+    ARCHIVE_EXTENSIONS = ['.zip', '.rar', '.7z', '.tar', '.gz', '.bz2']
+    ALL_EXTENSIONS = VIDEO_EXTENSIONS + AUDIO_EXTENSIONS + IMAGE_EXTENSIONS + DOCUMENT_EXTENSIONS + ARCHIVE_EXTENSIONS
+    
+    # File type categories
+    FILE_CATEGORIES = {
+        '1': {'name': 'All Files', 'extensions': ALL_EXTENSIONS},
+        '2': {'name': 'Video Files Only', 'extensions': VIDEO_EXTENSIONS},
+        '3': {'name': 'Audio Files Only', 'extensions': AUDIO_EXTENSIONS},
+        '4': {'name': 'Image Files Only', 'extensions': IMAGE_EXTENSIONS},
+        '5': {'name': 'Document Files Only', 'extensions': DOCUMENT_EXTENSIONS},
+        '6': {'name': 'Archive Files Only', 'extensions': ARCHIVE_EXTENSIONS}
+    }
     
     # Sorting mode constants
     SORT_ALPHABETICAL = 'alphabetical'  # Sort files alphabetically by name
     SORT_BY_DATE = 'date'  # Sort files by modification time (oldest first)
 
-    def __init__(self, source_path, files_per_folder, sort_mode=SORT_ALPHABETICAL):
+    def __init__(self, source_path, files_per_folder, sort_mode=SORT_ALPHABETICAL, file_category='1'):
         """Initialize the FileOrganizer with configuration.
         
         Args:
             source_path (Path): Directory path containing files to organize
             files_per_folder (int): Maximum number of files per output folder
             sort_mode (str): Sorting mode ('alphabetical' or 'date')
+            file_category (str): File category key from FILE_CATEGORIES
         """
         self.source_path = source_path
         self.files_per_folder = files_per_folder
         self.sort_mode = sort_mode
+        self.file_category = file_category
+        self.extensions = FILE_CATEGORIES[file_category]['extensions']
         
         # Runtime state variables
         self.file_counter = 0  # Counter for files in current folder
@@ -92,7 +130,7 @@ class FileOrganizer:
                 # Process each file in current directory
                 for file in files:
                     # Check if file has supported extension
-                    if any(file.endswith(ext) for ext in SUPPORTED_EXTENSIONS):
+                    if any(file.endswith(ext) for ext in self.extensions):
                         file_path = Path(path) / file
                         
                         # Get file modification time for date sorting
@@ -158,7 +196,7 @@ class FileOrganizer:
             
             result = Result()
             for object in self.file_and_folder_list:
-                new_directory = self.source_path / FileOrganizer.FOLDER_NAME_TEMPLATE.format(index=self.folder_number, count=self.files_per_folder)
+                new_directory = self.source_path / FOLDER_NAME_TEMPLATE.format(index=self.folder_number, count=self.files_per_folder)
                 if not new_directory.exists():
                     try:
                         new_directory.mkdir()
@@ -227,10 +265,11 @@ def get_user_input():
     Prompts the user for:
     1. Source directory path
     2. Number of files per folder
-    3. Sorting mode (alphabetical or by date)
+    3. File type category
+    4. Sorting mode (alphabetical or by date)
     
     Returns:
-        tuple: (source_path, files_per_folder, sort_mode)
+        tuple: (source_path, files_per_folder, file_category, sort_mode)
     """
     # Get source directory
     while True:
@@ -267,6 +306,22 @@ def get_user_input():
         else:
             break
     
+    # Get file type category
+    while True:
+        print("\nChoose file type category:")
+        for key, category in FILE_CATEGORIES.items():
+            print(f"{key}. {category['name']}")
+        category_choice = input("Enter choice (1-6): ").strip()
+        
+        if category_choice in FILE_CATEGORIES:
+            file_category = category_choice
+            category_name = FILE_CATEGORIES[category_choice]['name']
+            print(f"Files will be organized: {category_name}")
+            break
+        else:
+            print("Invalid choice. Please enter a number between 1 and 6.")
+            continue
+    
     # Get sorting mode
     while True:
         print("\nChoose sorting mode:")
@@ -286,7 +341,7 @@ def get_user_input():
             print("Invalid choice. Please enter 1 or 2.")
             continue
     
-    return source_path, files_per_folder, sort_mode
+    return source_path, files_per_folder, file_category, sort_mode
 
 def main():
     """Main entry point for the file organization application.
@@ -300,14 +355,15 @@ def main():
     """
     try:
         print("=== Sort Into Folders Of X ===")
-        source_path, files_per_folder, sort_mode = get_user_input()
+        source_path, files_per_folder, file_category, sort_mode = get_user_input()
         
         # Display operation summary
+        category_name = FILE_CATEGORIES[file_category]['name']
         sort_description = "by date (oldest to newest)" if sort_mode == FileOrganizer.SORT_BY_DATE else "alphabetically"
-        print(f'\nMaking folders of {files_per_folder} files in {source_path}, sorted {sort_description}\n')
+        print(f'\nMaking folders of {files_per_folder} {category_name.lower()} in {source_path}, sorted {sort_description}\n')
         
         # Create organizer and run organization
-        organizer = FileOrganizer(source_path, files_per_folder, sort_mode)
+        organizer = FileOrganizer(source_path, files_per_folder, sort_mode, file_category)
         result = organizer.organize_files()
         
         # Display operation results
