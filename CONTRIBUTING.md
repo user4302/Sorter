@@ -6,10 +6,11 @@ Thank you for your interest in contributing! This document provides guidelines f
 
 1. Fork the repository
 2. Clone your fork locally
-3. Create a new branch for your feature or bug fix
+3. Create a new branch for your feature or bugfix
 4. Make your changes
-5. Test thoroughly
-6. Submit a merge request
+5. Add tests for new functionality
+6. Ensure all tests pass
+7. Submit a merge request
 
 ## Development Guidelines
 
@@ -17,40 +18,67 @@ Thank you for your interest in contributing! This document provides guidelines f
 
 - Follow PEP 8 Python style guidelines
 - Use meaningful variable and function names
-- Add comments for complex logic
-- Keep functions focused and small
+- Add comprehensive docstrings to all classes and methods
+- Include type hints where appropriate
+- Keep functions focused and single-purpose
 
 ### Testing
 
-- Test your changes with various file types and directory structures
-- Ensure both CLI and GUI versions work correctly (if applicable)
-- Test edge cases like empty directories, invalid paths, etc.
+- All new features must include tests
+- Run the test suite before submitting: `python test_file_organizer.py`
+- Ensure 100% test coverage for new code
+- Test both success and error scenarios
 
-### Commit Messages
+### Documentation
 
-- Use clear, descriptive commit messages
-- Start with a verb (e.g., "Fix", "Add", "Update", "Refactor")
-- Keep the first line under 50 characters
-- Add detailed description if needed
+- Update README.md for user-facing changes
+- Add inline comments for complex logic
+- Update CHANGELOG.md for significant changes
+- Keep documentation current and accurate
 
 ## Submitting Changes
 
-All discussions, questions, and contributions should happen through GitLab Issues and Merge Requests:
+### Commit Messages
 
-- **Questions**: Open an issue for clarification
-- **Bug Reports**: Open an issue with detailed reproduction steps
-- **Feature Requests**: Open an issue describing the proposed feature
-- **Code Contributions**: Submit a merge request
+Use clear, descriptive commit messages:
+- Use present tense ("Add feature" not "Added feature")
+- Be specific about what changed
+- Reference issue numbers when applicable
 
-## Code Review Process
+### Merge Requests
 
-1. Submit your merge request
-2. Address any feedback from maintainers
-3. Ensure all tests pass
-4. Wait for approval and merge
+1. Update your branch with latest main
+2. Ensure all tests pass
+3. Update documentation as needed
+4. Submit merge request with clear description
+5. Link to any related issues
 
-## Community
+## Project Structure
 
-Please be respectful and constructive in all interactions. We're here to build a useful tool together!
+- `scripts/sortIntoFoldersOfX.py` - Main CLI application
+- `scripts/file_organizer.py` - Advanced modular version
+- `scripts/test_file_organizer.py` - Test suite
+- `scripts/gui.py` - GUI interface (in development)
+
+## Reporting Issues
+
+For bug reports or feature requests, please open an issue on GitLab: https://gitlab.com/user4302_Projects/coding/python/sort-into-folders-of-x/-/issues
+
+Include:
+- Python version
+- Operating system
+- Detailed description of the issue
+- Steps to reproduce
+- Expected vs actual behavior
+
+## Security
+
+For security concerns, please open an issue on GitLab: https://gitlab.com/user4302_Projects/coding/python/sort-into-folders-of-x/-/issues
+
+We will address security issues promptly.
+
+## Questions
 
 For any questions about contributing, please open an issue on GitLab: https://gitlab.com/user4302_Projects/coding/python/sort-into-folders-of-x/-/issues
+
+No email or direct messaging support is available.

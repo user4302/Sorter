@@ -21,6 +21,79 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Real-time file movement feedback
 - Input validation for directory paths and file counts
 
+## [1.2.0] - 2026-02-02
+
+### Added
+- Date-based sorting functionality (oldest to newest)
+- Interactive sorting mode selection in CLI
+- File modification time metadata collection
+- Enhanced user interface with sorting options
+- Additional test cases for date sorting
+
+### Changed
+- Updated FileOrganizer to support multiple sorting modes
+- Enhanced file metadata collection during scanning
+- Improved user input validation and feedback
+- Updated documentation to reflect new features
+
+### Fixed
+- Fixed test cases to handle variable file creation times
+- Improved error handling for sorting operations
+
+## [1.1.0] - 2026-02-02
+
+### Added
+- Comprehensive class-based architecture refactoring
+- Advanced error handling with graceful failure recovery
+- Proper logging throughout the application
+- Complete test suite with 10 passing tests
+- Cross-platform pathlib implementation
+- Input validation for all user inputs
+- Configuration constants extraction
+- Comprehensive code documentation and comments
+
+### Changed
+- Refactored from procedural to object-oriented design
+- Improved error messages and user feedback
+- Enhanced file operation safety with proper exception handling
+- Updated to use modern Python practices
+
+### Fixed
+- Resolved import dependency issues (removed unused pyparsing)
+- Fixed escape sequence warnings in input prompts
+- Improved path handling for cross-platform compatibility
+
+## [1.0.1] - 2026-02-02
+
+### Fixed
+- File operation error handling with try-catch blocks
+- Cross-platform path compatibility using pathlib
+- Basic input validation for empty paths and invalid inputs
+- Configuration constants extracted from hardcoded values
+
+### Changed
+- Replaced os.path operations with pathlib for better compatibility
+- Added comprehensive error reporting and logging
+- Improved user input validation and feedback
+
+## [1.0.0] - 2026-02-02
+
+### Added
+- Initial release of Sort Into Folders Of X
+- Basic file organization functionality
+- Support for .mp4 and .mkv video files
+- Alphabetical sorting of files
+- CLI interface with user prompts
+- Folder creation with specified file capacity
+- Recursive directory scanning
+- Real-time progress reporting
+
+### Features
+- Automatic file discovery and organization
+- Configurable files per folder
+- Cross-platform compatibility
+- User-friendly command-line interface
+
 ## [1.0.0] - 2024-01-XX
 
 ### Added
