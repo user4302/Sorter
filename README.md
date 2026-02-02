@@ -9,11 +9,13 @@
 
 ## Features ✨
 
+- **Strategy Pattern Architecture**: Extensible sorting system with pluggable strategies
+- **Multiple Sorting Strategies**: Alphabetical, date-based, size-based, and file type sorting
 - **Dual Organization Modes**: Choose between numbered folders or date-based organization (Year/Month/Day)
 - **Multiple File Type Support**: Supports video, audio, image, document, and archive files
-- **Flexible Sorting Options**: Alphabetical and date-based sorting with more strategies planned
+- **Flexible Sorting Options**: 4 built-in sorting strategies with easy extensibility for custom strategies
 - **Modular Architecture**: Clean, extensible codebase with strategy pattern for sorting
-- **Comprehensive Testing**: 27 automated tests ensuring reliability
+- **Comprehensive Testing**: 48 automated tests ensuring reliability
 - **Cross-Platform Compatibility**: Works on Windows, Linux, and macOS using pathlib
 - **Real-time Progress**: Shows file movement progress during operation
 - **Interactive CLI**: User-friendly command-line interface with input validation
@@ -103,8 +105,10 @@ Use the sorter package for integration into larger applications:
 
 ```python
 from sorter.core.organizer import MediaFileOrganizer
+from sorter.strategies.factory import StrategyFactory
 from sorter.utils.constants import SORT_ALPHABETICAL
 
+# Create organizer with strategy pattern
 organizer = MediaFileOrganizer(
     source_path=Path("/path/to/media"),
     files_per_folder=10,
@@ -112,8 +116,21 @@ organizer = MediaFileOrganizer(
     file_type_category='2'  # Video files only
 )
 
+# Use traditional method
 result = organizer.organize_files_into_folders()
-print(f"Moved {result.files_moved} files")
+
+# Or use new strategy-based method
+result = organizer.organize_files_with_strategy()
+
+# Create custom strategies
+size_strategy = StrategyFactory.create_strategy('size')
+date_strategy = StrategyFactory.create_strategy('date')
+file_type_strategy = StrategyFactory.create_strategy('file_type')
+
+# Get available strategies
+strategies = StrategyFactory.get_available_strategies()
+for name, info in strategies.items():
+    print(f"{name}: {info['description']}")
 ```
 
 ## Project Structure 📂
@@ -128,7 +145,13 @@ sort-into-folders-of-x/
 │   │   │   ├── organizer.py          # Main MediaFileOrganizer class
 │   │   │   └── models.py            # OrganizationResult class
 │   │   ├── strategies/              # Sorting strategies (extensible)
-│   │   │   └── __init__.py
+│   │   │   ├── __init__.py
+│   │   │   ├── base.py              # Abstract base strategy class
+│   │   │   ├── alphabetical.py      # Alphabetical sorting strategy
+│   │   │   ├── date_based.py        # Date-based sorting strategy
+│   │   │   ├── size_based.py        # Size-based sorting strategy
+│   │   │   ├── file_type.py         # File type sorting strategy
+│   │   │   └── factory.py           # Strategy factory
 │   │   ├── utils/
 │   │   │   ├── __init__.py
 │   │   │   └── constants.py         # All configuration constants
@@ -138,7 +161,8 @@ sort-into-folders-of-x/
 │   │   ├── __init__.py
 │   │   ├── test_organizer.py       # Core functionality tests
 │   │   ├── test_constants.py       # Configuration tests
-│   │   └── test_models.py          # Data model tests
+│   │   ├── test_models.py          # Data model tests
+│   │   └── test_strategies.py      # Strategy pattern tests
 │   ├── main.py                      # Main CLI application
 │   └── run_tests.py                 # Test runner script
 ├── .gitignore                       # Git ignore patterns
@@ -204,14 +228,19 @@ uv run python run_tests.py
 
 # Run specific test
 uv run python run_tests.py test_organizer
+uv run python run_tests.py test_strategies
+uv run python run_tests.py test_constants
+uv run python run_tests.py test_models
 
 # Tests cover:
 # - File collection and sorting
-# - Both organization modes (numbered and date)
+# - All organization modes (numbered and date)
+# - Strategy pattern implementation
 # - Error handling scenarios
 # - Edge cases and validation
 # - Configuration constants
 # - Data models
+# - 48 total automated tests
 ```
 
 ## Building for Production 🏭
@@ -235,6 +264,7 @@ Use the `sorter` package for integration into larger applications:
 
 ```python
 from sorter.core.organizer import MediaFileOrganizer
+from sorter.strategies.factory import StrategyFactory
 from sorter.utils.constants import SORT_BY_DATE
 
 organizer = MediaFileOrganizer(
@@ -244,8 +274,18 @@ organizer = MediaFileOrganizer(
     file_type_category='2'
 )
 
-result = organizer.organize_files_by_date()
+# Use strategy-based organization
+result = organizer.organize_files_with_strategy()
 print(f"Moved {result.files_moved} files")
+
+# Create custom strategy instances
+size_strategy = StrategyFactory.create_strategy('size')
+file_type_strategy = StrategyFactory.create_strategy('file_type')
+
+# List available strategies
+strategies = StrategyFactory.get_available_strategies()
+for name, info in strategies.items():
+    print(f"{name}: {info['description']}")
 ```
 
 ## Contributing 🤝

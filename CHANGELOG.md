@@ -14,12 +14,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Comprehensive test coverage for date organization functionality
 - Organization type selection in main menu
 - Modular architecture with sorter package structure
-- Comprehensive automated test suite with 27 tests
+- Comprehensive automated test suite with 48 tests
 - Size-based sorting categories (small, medium, large, huge)
 - Video duration categories (short, medium, long, extended)
 - Image resolution categories (low, medium, high, ultra)
 - Metadata extraction priority configuration
 - Test runner script with detailed reporting
+- **Strategy Pattern Architecture**: Extensible sorting system with pluggable strategies
+- **4 Built-in Sorting Strategies**: Alphabetical, date-based, size-based, and file type sorting
+- **Strategy Factory**: Centralized strategy creation and management
+- **Abstract Base Strategy**: Clean interface for implementing custom sorting strategies
+- **Strategy-based Organization**: New `organize_files_with_strategy()` method
+- **Enhanced Test Coverage**: 21 new strategy-specific tests (48 total tests)
 
 ### Changed
 - Project renamed from "Sort Into Folders Of X" to "Sorter"
@@ -30,6 +36,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Split MediaFileOrganizer and OrganizationResult into separate modules
 - Removed old test files and replaced with modular test suite
 - Updated imports throughout codebase to use new structure
+- **Refactored Sorting Logic**: Moved from hardcoded sorting to extensible strategy pattern
+- **Enhanced MediaFileOrganizer**: Integrated strategy pattern with backward compatibility
+- **Improved Architecture**: Clean separation of concerns with strategy pattern
 
 ### Features
 - Recursive directory scanning

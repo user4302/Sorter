@@ -22,6 +22,9 @@ from sorter.utils.constants import (
 # Import models
 from sorter.core.models import OrganizationResult
 
+# Import strategies
+from sorter.strategies.factory import StrategyFactory
+
 class MediaFileOrganizer:
     """Advanced class for organizing media files into numbered folders.
     
@@ -46,13 +49,13 @@ class MediaFileOrganizer:
     """
     
 
-    def __init__(self, source_path, files_per_folder, sort_mode=SORT_ALPHABETICAL, file_type_category='1'):
+    def __init__(self, source_path, files_per_folder=None, sort_mode=SORT_ALPHABETICAL, file_type_category='1'):
         """Initialize the MediaFileOrganizer with configuration.
         
         Args:
             source_path (Path): Directory path containing files to organize
-            files_per_folder (int): Maximum number of files per output folder
-            sort_mode (str): Sorting mode ('alphabetical' or 'date')
+            files_per_folder (int): Maximum number of files per output folder (None for unlimited)
+            sort_mode (str): Sorting mode ('alphabetical', 'date', 'size', 'file_type')
             file_type_category (str): File type category key from FILE_TYPE_CATEGORIES
         """
         self.source_path = source_path
@@ -67,6 +70,37 @@ class MediaFileOrganizer:
         # Track errors and statistics
         self.errors = []
         self.discovered_files = []
+        
+        # Initialize sorting strategy
+        self._initialize_strategy()
+    
+    def _initialize_strategy(self):
+        """Initialize the appropriate sorting strategy based on sort_mode."""
+        try:
+            # Map sort_mode to strategy names
+            strategy_mapping = {
+                SORT_ALPHABETICAL: 'alphabetical',
+                SORT_BY_DATE: 'date',
+                'size': 'size',
+                'file_type': 'file_type'
+            }
+            
+            strategy_name = strategy_mapping.get(self.sort_mode, 'alphabetical')
+            
+            # Prepare configuration for strategy
+            config = {}
+            if strategy_name == 'alphabetical' and self.files_per_folder:
+                config['files_per_folder'] = self.files_per_folder
+            
+            # Create strategy instance
+            self.strategy = StrategyFactory.create_strategy(strategy_name, config)
+            self.logger.info(f"Using {self.strategy.name} sorting strategy")
+            
+        except Exception as e:
+            self.logger.error(f"Failed to initialize sorting strategy: {e}")
+            # Fallback to alphabetical strategy
+            self.strategy = StrategyFactory.create_strategy('alphabetical', 
+                                                           {'files_per_folder': self.files_per_folder or 10})
         
     def _setup_logger(self):
         """Setup logger for the organizer instance."""
@@ -118,7 +152,7 @@ class MediaFileOrganizer:
         self.logger.info(f"Found {len(self.discovered_files)} files")
         
     def sort_files(self):
-        """Sort discovered files according to the configured sort mode.
+        """Sort discovered files according to the configured strategy.
         
         Returns:
             list: Sorted list of file information dictionaries
@@ -126,21 +160,158 @@ class MediaFileOrganizer:
         if not self.discovered_files:
             self.discover_files()
             
-        if self.sort_mode == SORT_ALPHABETICAL:
-            # Sort alphabetically by filename (case-insensitive)
-            sorted_files = sorted(self.discovered_files, key=lambda x: x['file'].lower())
-            self.logger.info("Files sorted alphabetically")
-        elif self.sort_mode == SORT_BY_DATE:
-            # Sort by modification time (oldest first)
-            sorted_files = sorted(self.discovered_files, key=lambda x: x['mod_time'])
-            self.logger.info("Files sorted by modification date (oldest first)")
-        else:
-            # Default to alphabetical if unknown sort mode
-            sorted_files = sorted(self.discovered_files, key=lambda x: x['file'].lower())
-            self.logger.warning(f"Unknown sort mode '{self.sort_mode}', using alphabetical")
-            
+        # Use the strategy to sort files
+        sorted_files = self.strategy.sort_files(self.discovered_files)
+        self.logger.info(f"Files sorted using {self.strategy.name} strategy")
+        
         return sorted_files
         
+    def organize_files_with_strategy(self):
+        """Organize files using the configured strategy.
+        
+        Uses the strategy pattern to sort and group files, then creates folders
+        and moves files according to the strategy's logic.
+        
+        Returns:
+            OrganizationResult: Object containing organization results and errors
+        """
+        try:
+            # Validate source path first
+            if not self.source_path.exists():
+                result = OrganizationResult()
+                result.success = False
+                result.errors.append(f"Source path does not exist: {self.source_path}")
+                return result
+            elif not self.source_path.is_dir():
+                result = OrganizationResult()
+                result.success = False
+                result.errors.append(f"Source path must be a directory: {self.source_path}")
+                return result
+                
+            self.discover_files()
+            
+            if not self.discovered_files:
+                self.logger.warning("No supported files found")
+                result = OrganizationResult()
+                result.success = True  # No files to organize is not an error
+                return result
+            
+            # Sort files using strategy
+            sorted_files = self.sort_files()
+            
+            # Group files using strategy
+            file_groups = self.strategy.group_files(sorted_files)
+            
+            result = OrganizationResult()
+            
+            print(f"\n🚀 Starting organization of {len(sorted_files)} files...")
+            print(f"📁 Strategy: {self.strategy.name}")
+            print(f"📋 Description: {self.strategy.description}")
+            print("="*60)
+            
+            # Process each file group
+            for index, file_group in enumerate(file_groups, 1):
+                if not file_group:
+                    continue
+                
+                # Get folder name from strategy
+                folder_name = self.strategy.get_folder_name(file_group, index)
+                
+                # Handle different folder structures
+                if self.strategy.name == "Date-Based":
+                    # Create nested folder structure for date-based
+                    folder_parts = folder_name.split('/')
+                    current_path = self.source_path
+                    
+                    for part in folder_parts:
+                        current_path = current_path / part
+                        if not current_path.exists():
+                            try:
+                                current_path.mkdir()
+                                result.folders_created += 1
+                                self.logger.debug(f"Created folder: {current_path}")
+                            except Exception as e:
+                                print(f"❌ Failed to create folder {part}: {e}")
+                                self.logger.error(f"Failed to create folder {current_path}: {e}")
+                                self.errors.append(f"Failed to create folder {folder_name}: {e}")
+                                break
+                    
+                    # Use the full path for file operations
+                    target_folder = current_path
+                else:
+                    # Create single folder for other strategies
+                    target_folder = self.source_path / folder_name
+                    
+                    if not target_folder.exists():
+                        try:
+                            target_folder.mkdir()
+                            result.folders_created += 1
+                            self.logger.debug(f"Created folder: {target_folder}")
+                        except Exception as e:
+                            print(f"❌ Failed to create folder {folder_name}: {e}")
+                            self.logger.error(f"Failed to create folder {target_folder}: {e}")
+                            self.errors.append(f"Failed to create folder {folder_name}: {e}")
+                            continue
+                
+                # Show folder header
+                if self.strategy.name == "Date-Based":
+                    date_info = file_group[0]['mod_time']
+                    date_str = date_info.strftime("%Y-%m-%d")
+                    print(f"📅 {date_str} ({len(file_group)} files)")
+                else:
+                    print(f"📁 {folder_name}")
+                
+                # Move files to target folder
+                for file_info in file_group:
+                    source_file = file_info['path'] / file_info['file']
+                    dest_file = target_folder / file_info['file']
+                    
+                    try:
+                        shutil.move(str(source_file), str(dest_file))
+                        
+                        # Clean output with FROM/TO indicators
+                        file_name = file_info['file']
+                        from_folder = source_file.parent.name
+                        to_folder = target_folder.relative_to(self.source_path)
+                        
+                        print(f"   📄 {file_name}")
+                        print(f"       FROM: {from_folder} → TO: {to_folder}")
+                        
+                        result.files_moved += 1
+                        
+                    except OSError as e:
+                        print(f"   ❌ ERROR moving {file_info['file']}")
+                        print(f"       FROM: {source_file.parent.name} → TO: {target_folder.name}")
+                        print(f"       ⚠️  {e}")
+                        
+                        self.errors.append(f"Failed to move {file_info['file']}: {e}")
+                        result.files_failed += 1
+
+            result.success = len(self.errors) == 0
+            result.errors.extend(self.errors)  # Copy errors to result
+            
+            # Print summary table
+            print("\n" + "="*60)
+            print("📊 ORGANIZATION SUMMARY")
+            print("="*60)
+            print(f"✅ Files moved successfully: {result.files_moved}")
+            print(f"❌ Files failed to move:    {result.files_failed}")
+            print(f"📁 Folders created:        {result.folders_created}")
+            print(f"🎯 Success rate:           {result.files_moved/(result.files_moved + result.files_failed)*100:.1f}%" if (result.files_moved + result.files_failed) > 0 else "🎯 Success rate:           100.0%")
+            print("="*60)
+            
+            if result.files_failed > 0:
+                print(f"\n⚠️  {result.files_failed} files failed to move. Check the errors above.")
+            
+            return result
+            
+        except Exception as e:
+            self.logger.error(f"Unexpected error during organization: {e}")
+            result = OrganizationResult()
+            result.success = False
+            result.errors.append(f"Organization failed: {str(e)}")
+            return result
+    
     def organize_files_into_folders(self):
         """Organize discovered files into numbered folders with specified capacity.
         
