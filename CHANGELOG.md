@@ -5,6 +5,46 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-02-03
+
+### Added
+- **Strategy Pattern Architecture**: Extensible sorting system with pluggable strategies
+- **4 Built-in Sorting Strategies**: Alphabetical, date-based, size-based, and file type sorting
+- **Advanced Metadata Extraction System**: Rich metadata extraction for all file types
+- **4 Metadata Extractors**: Image, video, audio, and document metadata extractors
+- **Metadata Factory**: Centralized metadata extractor creation and management
+- **Metadata Manager**: Integration with file discovery process and caching
+- **Optional Dependency Support**: Graceful degradation when enhanced libraries unavailable
+- **EXIF Data Extraction**: Image metadata including camera info, GPS, and technical details
+- **Video/Audio Metadata**: Duration, resolution, codec, bitrate information
+- **Document Metadata**: Author, title, content analysis for PDFs, Word docs, and text files
+- **Integration Testing**: 9 comprehensive integration tests for complete system verification
+- **Enhanced CLI Interface**: Updated with 4 sorting options and metadata preferences
+- **Complete Phase Implementation**: All core phases (1-3) and polish (5) completed
+- **Comprehensive Test Suite**: 84 automated tests with full system coverage
+
+### Changed
+- **Modular Architecture**: Refactored monolithic code into extensible package structure
+- **Enhanced MediaFileOrganizer**: Integrated strategy pattern with backward compatibility
+- **Improved Architecture**: Clean separation of concerns with strategy pattern
+- **Integrated Metadata Extraction**: Added metadata extraction to file discovery process
+- **Enhanced File Discovery**: Files now include rich metadata during organization
+- **Updated Project Structure**: Added comprehensive metadata extraction modules
+- **Enhanced CLI**: Added new sorting options and metadata extraction preferences
+- **Comprehensive Testing**: Increased from 48 to 84 automated tests with full coverage
+
+### Features
+- Recursive directory scanning with metadata enrichment
+- Automatic folder creation with naming convention
+- File type filtering (video, audio, image, document, archive)
+- Progress reporting and error handling
+- Cross-platform compatibility with pathlib
+- Command-line interface for file organization
+- Support for multiple file formats (.mp4, .mkv, .avi, .mp3, .wav, .jpg, .png, .pdf, etc.)
+- Multiple sorting strategies (alphabetical, date-based, size-based, file type)
+- Metadata-driven organization capabilities
+- Extensible strategy pattern for custom sorting logic
+
 ## [Unreleased]
 
 ### Added
