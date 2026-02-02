@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Comprehensive test coverage for date organization functionality
 - Organization type selection in main menu
 - Modular architecture with sorter package structure
-- Comprehensive automated test suite with 75 tests
+- Comprehensive automated test suite with 84 tests
 - Size-based sorting categories (small, medium, large, huge)
 - Video duration categories (short, medium, long, extended)
 - Image resolution categories (low, medium, high, ultra)
@@ -35,6 +35,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Video/Audio Metadata**: Duration, resolution, codec, bitrate information
 - **Document Metadata**: Author, title, content analysis for PDFs, Word docs, and text files
 - **Enhanced Test Coverage**: 27 new metadata-specific tests (75 total tests)
+- **Integration Testing**: 9 comprehensive integration tests for complete system verification
+- **Enhanced CLI Interface**: Updated with 4 sorting options and metadata preferences
+- **Complete Phase Implementation**: All core phases (1-3) and polish (5) completed
 
 ### Changed
 - Project renamed from "Sort Into Folders Of X" to "Sorter"
@@ -51,6 +54,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Integrated Metadata Extraction**: Added metadata extraction to file discovery process
 - **Enhanced File Discovery**: Files now include rich metadata during organization
 - **Updated Project Structure**: Added comprehensive metadata extraction modules
+- **Enhanced CLI**: Added new sorting options and metadata extraction preferences
+- **Comprehensive Testing**: Increased from 48 to 84 automated tests with full coverage
 
 ### Features
 - Recursive directory scanning

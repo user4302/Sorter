@@ -16,11 +16,14 @@
 - **Multiple File Type Support**: Supports video, audio, image, document, and archive files
 - **Flexible Sorting Options**: 4 built-in sorting strategies with easy extensibility for custom strategies
 - **Modular Architecture**: Clean, extensible codebase with strategy pattern and metadata extraction
-- **Comprehensive Testing**: 75 automated tests ensuring reliability
+- **Comprehensive Testing**: 84 automated tests ensuring reliability
 - **Cross-Platform Compatibility**: Works on Windows, Linux, and macOS using pathlib
 - **Real-time Progress**: Shows file movement progress during operation
-- **Interactive CLI**: User-friendly command-line interface with input validation
+- **Interactive CLI**: User-friendly command-line interface with enhanced options
 - **Menu Loop**: Returns to main menu after each operation for continuous use
+- **EXIF Data Support**: Extract camera info, GPS coordinates, and technical details from images
+- **Video/Audio Analysis**: Duration, resolution, codec, and bitrate information extraction
+- **Document Intelligence**: Author, title, and content analysis for various document formats
 
 ## Tech Stack / Built With 🛠️
 
@@ -277,7 +280,8 @@ uv run python run_tests.py test_models
 # - Edge cases and validation
 # - Configuration constants
 # - Data models
-# - 75 total automated tests
+# - Integration testing
+# - 84 total automated tests
 ```
 
 ## Building for Production 🏭
